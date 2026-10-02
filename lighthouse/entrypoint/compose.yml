@@ -1,0 +1,71 @@
+---
+services:
+  traefik:
+    image: "traefik:v3.3"
+    command:
+      - "--api.insecure=true"
+      - "--log.level=DEBUG"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--providers.file.directory=/config/dynamic"
+      - "--providers.file.watch=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entryPoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
+      - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls.domains[0].main=aiesecmoscow.whaleharbor.net"
+      - "--entrypoints.websecure.http.tls.domains[0].sans=*.aiesecmoscow.whaleharbor.net"
+      - "--entrypoints.websecure.http.tls.domains[0].main=whaleharbor.net"
+      - "--entrypoints.websecure.http.tls.domains[0].sans=*.whaleharbor.net"
+      - "--entrypoints.websecure.http.tls.domains[0].main=victorryakh.name"
+      - "--entrypoints.websecure.http.tls.domains[0].sans=*.victorryakh.name"
+      - "--certificatesresolvers.myresolver.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
+      - "--certificatesresolvers.myresolver.acme.email=contact@victorryakh.name"
+      - "--certificatesresolvers.myresolver.acme.storage=/acme/acme.json"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
+    environment:
+      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - "./acme:/acme"
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+    configs:
+      - source: traefik
+        target: /config/dynamic/traefik.toml
+    restart: unless-stopped
+    networks:
+      - victorryakh_default
+      - whaleharbor_default
+      - aiesecmoscow_default
+
+configs:
+  traefik:
+    content: |
+      http.routers.immich.rule = "Host(`gallery.whaleharbor.net`)"
+      http.routers.immich.service = "immich"
+      http.routers.immich.entryPoints = ["websecure"]
+      http.routers.immich.tls.certResolver = "myresolver"
+      http.services.immich.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:2283" }]
+      tls.options.net-whaleharbor-syncthing-stdiscosrv.clientAuth.clientAuthType = "RequireAnyClientCert"
+      http.routers.homebox.rule = "Host(`inventory.aiesecmoscow.whaleharbor.net`)"
+      http.routers.homebox.service = "homebox"
+      http.routers.homebox.entryPoints = ["websecure"]
+      http.routers.homebox.tls.certResolver = "myresolver"
+      http.services.homebox.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3100" }]
+      http.routers.hermes.rule = "Host(`hermes.whaleharbor.net`)"
+      http.routers.hermes.service = "hermes"
+      http.routers.hermes.entryPoints = ["websecure"]
+      http.routers.hermes.tls.certResolver = "myresolver"
+      http.services.hermes.loadBalancer.servers = [{ url = "http://rpi4.netbird.cloud:9119" }]
+networks:
+  victorryakh_default:
+    external: true
+  whaleharbor_default:
+    external: true
+  aiesecmoscow_default:
+    external: true

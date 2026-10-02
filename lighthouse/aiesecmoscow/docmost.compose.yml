@@ -1,0 +1,45 @@
+version: '3'
+
+services:
+  docmost-app:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.docmost.rule=Host(`docs.aiesecmoscow.whaleharbor.net`)"
+      - "traefik.http.routers.docmost.entrypoints=websecure"
+      - "traefik.http.routers.docmost.tls.certresolver=myresolver"
+    image: docmost/docmost:0.80.0
+    depends_on:
+      - docmost-db
+      - docmost-redis
+    environment:
+      APP_URL: 'https://docs.aiesecmoscow.whaleharbor.net'
+      APP_SECRET: 'xxx'
+      DATABASE_URL: 'postgresql://docmost:xxx@docmost-db:5432/docmost?schema=public'
+      REDIS_URL: 'redis://docmost-redis:6379'
+      MAIL_DRIVER: 'smtp'
+      SMTP_HOST: 'smtp.yandex.ru'
+      SMTP_PORT: '465'
+      SMTP_USERNAME: 'victorryakh@yandex.ru'
+      SMTP_PASSWORD: 'xxx'
+      SMTP_SECURE: 'true'
+      MAIL_FROM_ADDRESS: 'victorryakh@yandex.ru'
+      MAIL_FROM_NAME: 'Docmost'
+    restart: unless-stopped
+    volumes:
+      - ./docmost/app-data:/app/data/storage
+
+  docmost-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: docmost
+      POSTGRES_USER: docmost
+      POSTGRES_PASSWORD: xxx
+    restart: unless-stopped
+    volumes:
+      - ./docmost/db-data:/var/lib/postgresql/data
+
+  docmost-redis:
+    image: redis:7.2-alpine
+    restart: unless-stopped
+    volumes:
+      - ./docmost/redis-data:/data

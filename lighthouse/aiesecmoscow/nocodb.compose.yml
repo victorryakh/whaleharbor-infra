@@ -1,0 +1,32 @@
+services: 
+  nocodb-app: 
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.nocodb.rule=Host(`nocodb.aiesecmoscow.whaleharbor.net`)"
+      - "traefik.http.routers.nocodb.entrypoints=websecure"
+      - "traefik.http.routers.nocodb.tls.certresolver=myresolver"
+    depends_on: 
+      nocodb-db: 
+        condition: service_healthy
+    environment: 
+      NC_DB: "pg://nocodb-db:5432?u=postgres&p=xxx&d=root_db"
+      NC_ADMIN_EMAIL: "admin@aiesecmoscow.whaleharbor.net"
+      NC_ADMIN_PASSWORD: "xxx"
+    image: "nocodb/nocodb:latest"
+    restart: always
+    volumes: 
+      - "./nocodb/app-data:/usr/app/data"
+  nocodb-db: 
+    environment: 
+      POSTGRES_DB: root_db
+      POSTGRES_PASSWORD: xxx
+      POSTGRES_USER: postgres
+    healthcheck: 
+      interval: 10s
+      retries: 10
+      test: "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
+      timeout: 2s
+    image: postgres:16.6
+    restart: always
+    volumes: 
+      - "./nocodb/db-data:/var/lib/postgresql/data"

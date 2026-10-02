@@ -1,0 +1,14 @@
+---
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`uptime.whaleharbor.net`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=myresolver"
+    ports:
+      - "3001:3001"
+    volumes:
+      - ./kuma:/app/data
+    restart: always

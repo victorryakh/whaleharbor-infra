@@ -1,0 +1,10 @@
+include:
+  - path:
+    - ./planka.compose.yml
+    - ./docmost.compose.yml
+    - ./nocodb.compose.yml
+    - ./nginx.compose.yml
+    - ./hub-redirect.compose.yml
+networks:
+  entrypoint_default:
+    external: true
