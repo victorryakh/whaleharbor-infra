@@ -1,0 +1,51 @@
+services:
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Moscow
+      - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
+    volumes:
+      - ./qbittorrent-data:/config
+      - ./media:/downloads
+    ports:
+      - 8080:8080
+      - 6881:6881
+      - 6881:6881/udp
+    restart: unless-stopped
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./jellyfin-config:/config
+      - ./jellyfin-cache:/cache
+      - ./media:/media
+  nextcloud-db:
+    image: postgres:18
+    restart: always
+    ports:
+      - 5433:5432    
+    volumes:
+      - ./nextcloud-db:/var/lib/postgresql/18/docker
+    environment:
+      - POSTGRES_PASSWORD=xxx
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+  nextcloud-app:
+    image: nextcloud
+    restart: always
+    ports:
+      - 8081:80
+    links:
+      - nextcloud-db
+    volumes:
+      - ./nextcloud-data:/var/www/html
+      - ./media:/var/www/media
+    environment:
+      - POSTGRES_PASSWORD=xxx
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_HOST=nextcloud-db

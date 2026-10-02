@@ -1,0 +1,10 @@
+aiesecmoscow/homebox/homebox
+aiesecmoscow/immich/library
+aiesecmoscow/immich/model-cache
+aiesecmoscow/immich/postgres
+mediaserver/jellyfin-cache
+mediaserver/jellyfin-config
+mediaserver/media
+mediaserver/nextcloud-data
+mediaserver/nextcloud-db
+mediaserver/qbittorrent-data
