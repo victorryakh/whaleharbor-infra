@@ -1,0 +1,28 @@
+# Канонический шаблон Traefik-лейблов для сервисов на `lighthouse`.
+#
+# Docker Compose НЕ поддерживает merge YAML-списков через `<<:` —
+# merge key работает только для mappings. Поэтому канонический блок
+# ниже задокументирован, но НЕ подключается в сервисы как anchor.
+# Каждый compose-файл повторяет блок целиком, подставляя свои `<name>` и `<fqdn>`.
+#
+# Зачем файл тогда существует: единая точка правды для эталонного блока.
+# При добавлении нового сервиса скопируйте блок из этого файла, замените
+# `<name>` и `<fqdn>`, и впишите в свой `compose.yml`.
+
+labels:
+  - "traefik.enable=true"
+  - "traefik.http.routers.<name>.rule=Host(`<fqdn>`)"
+  - "traefik.http.routers.<name>.entrypoints=websecure"
+  - "traefik.http.routers.<name>.tls.certresolver=myresolver"
+
+# Подстановки:
+#   <name>  — стабильный идентификатор роутера. Желательно ${COMPOSE_PROJECT_NAME}-<service>
+#             для уникальности в include-проектах, либо явное имя сервиса.
+#   <fqdn>  — публичный домен сервиса (должен быть в SAN-листе Traefik,
+#             см. entrypoint/compose.yml → --entrypoints.websecure.http.tls.domains).
+#
+# Сеть: сервис должен быть в `entrypoint_default` (external network, см. CONTRIBUTE.md §4).
+#
+# Cross-host сервисы (immich, homebox, hermes) НЕ используют docker-labels —
+# их маршруты описаны статически в entrypoint/compose.yml → configs.traefik.content
+# (TOML-роутеры, anchors не работают).

@@ -5,6 +5,7 @@ services:
     command: hbbs
     volumes:
       - ./data:/root
+    # host network intentional: RustDesk signalling server requires direct access to UDP/TCP ports 21115-21119
     network_mode: "host"
     depends_on:
       - hbbr
@@ -16,5 +17,6 @@ services:
     command: hbbr
     volumes:
       - ./data:/root
+    # host network intentional: RustDesk relay server requires direct access to UDP/TCP port 21116
     network_mode: "host"
     restart: unless-stopped

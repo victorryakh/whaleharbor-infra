@@ -1,0 +1,9 @@
+repos:
+  - repo: local
+    hooks:
+      - id: validate-compose
+        name: Validate compose files (docker compose config)
+        entry: ./scripts/validate-compose.sh
+        language: system
+        pass_filenames: false
+        files: ^(.*/)?compose\.yml$|^(.*/)?[^/]*\.compose\.yml$

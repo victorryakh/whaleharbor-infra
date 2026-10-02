@@ -5,11 +5,13 @@ aiesecmoscow/.planka.env
 aiesecmoscow/nocodb
 aiesecmoscow/planka
 aiesecmoscow/docmost
-whaleharbor/autossh
+whaleharbor/autossh/*
+!whaleharbor/autossh/README.md
 whaleharbor/rustdesk/data
 whaleharbor/website/*.png
 whaleharbor/website/*.jpg
 whaleharbor/syncthing/stdiscosrv
 whaleharbor/syncthing/strelaysrv
 whaleharbor/kuma
-whaleharbor/beszel 
+whaleharbor/beszel/*
+!whaleharbor/beszel/README.md
