@@ -1,0 +1,6 @@
+victorryakh/hermes/.env
+victorryakh/hermes/data
+victorryakh/ollama/
+!victorryakh/searxng/core-config/settings.yml
+victorryakh/searxng/
+victorryakh/mcphub/mcp_settings.json
