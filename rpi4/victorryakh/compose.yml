@@ -22,6 +22,7 @@ services:
       - ./hermes/data:/opt/data
       - ./hermes/.env:/opt/data/.env
       - ./hermes/entrypoint.sh:/opt/entrypoint.sh:ro
+      - /opt/infra:/opt/deployment:ro
 
 #  ollama:
 #    image: docker.io/ollama/ollama:latest
