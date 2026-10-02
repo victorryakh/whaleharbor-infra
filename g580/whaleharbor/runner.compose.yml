@@ -1,5 +1,4 @@
-name: net-whaleharbor-runner
-
+---
 services:
   runner:
     image: docker.io/myoung34/github-runner:latest
