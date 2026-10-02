@@ -39,9 +39,7 @@ services:
         target: /config/dynamic/traefik.toml
     restart: unless-stopped
     networks:
-      - victorryakh_default
-      - whaleharbor_default
-      - aiesecmoscow_default
+      - entrypoint_default
 
 configs:
   traefik:
@@ -63,9 +61,5 @@ configs:
       http.routers.hermes.tls.certResolver = "myresolver"
       http.services.hermes.loadBalancer.servers = [{ url = "http://rpi4.netbird.cloud:9119" }]
 networks:
-  victorryakh_default:
-    external: true
-  whaleharbor_default:
-    external: true
-  aiesecmoscow_default:
+  entrypoint_default:
     external: true

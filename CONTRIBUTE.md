@@ -78,13 +78,17 @@ labels:
 
 ### Сеть
 
-Сервисы на `lighthouse` должны быть в сети `entrypoint_default`:
+Traefik и все сервисы на `lighthouse` подключены к **одной общей внешней сети** `entrypoint_default` (объявлена в `lighthouse/entrypoint/compose.yml`, создаётся вручную на хосте командой `docker network create entrypoint_default`).
+
+Каждый тенант на `lighthouse` декларирует её у себя в root-`compose.yml`:
 
 ```yaml
 networks:
   entrypoint_default:
     external: true
 ```
+
+> Старые per-tenant сети (`<tenant>_default`) удалены — единая сеть устраняет необходимость править `entrypoint/compose.yml` при добавлении нового тенанта.
 
 ### Cross-host
 
