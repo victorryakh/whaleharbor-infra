@@ -1,0 +1,51 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      host:
+        description: Host
+        type: choice
+        required: true
+        default: all
+        options: [all, lighthouse, g580, rpi4]
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, docker]
+    timeout-minutes: 60
+    env:
+      CI_SSH_USER: ${{ secrets.CI_SSH_USER }}
+      DISPATCH_HOST: ${{ github.event.inputs.host }}
+    steps:
+      - name: Prepare SSH key
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s' "${{ secrets.CI_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.CI_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: |
+          set -euo pipefail
+          for host in lighthouse g580 rpi4; do
+            if [ -n "${DISPATCH_HOST:-}" ] && [ "$DISPATCH_HOST" != 'all' ] && [ "$DISPATCH_HOST" != "$host" ]; then
+              echo "[$host] skipped (dispatch=$DISPATCH_HOST)"
+              continue
+            fi
+            echo "[$host] deploying"
+            ssh -o StrictHostKeyChecking=yes \
+                "$CI_SSH_USER@${host}.netbird.cloud" \
+                bash -s -- "$host" <<'REMOTE'
+          set -euo pipefail
+          TARGET_HOST="$1"
+          [ "$(hostname -s)" = "$TARGET_HOST" ] || { echo "hostname mismatch: expected $TARGET_HOST, got $(hostname -s)"; exit 1; }
+          cd /opt/infra
+          git pull --ff-only
+          find "$(hostname -s)" -type f -name compose.yml -print0 \
+            | xargs -0 -n1 -I{} sh -c 'cd "$(dirname {})" && docker compose pull && docker compose up -d --remove-orphans'
+          REMOTE
+          done

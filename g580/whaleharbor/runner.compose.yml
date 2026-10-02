@@ -1,0 +1,10 @@
+name: net-whaleharbor-runner
+
+services:
+  runner:
+    image: myoung34/github-runner:latest
+    restart: unless-stopped
+    env_file: ./runner/.env
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./runner/data:/runner-data
