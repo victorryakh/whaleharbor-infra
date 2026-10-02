@@ -18,7 +18,5 @@ configs:
       server {
         listen 80;
         server_name hub.aiesecmoscow.ru;
-
-        return 301 https://sites.google.com/aiesec.net/lc-moscow-pride$request_uri;
+        return 301 https://sites.google.com/aiesec.net/lc-moscow-pride$$request_uri;
       }
-

@@ -23,3 +23,6 @@ configs:
           index index.html
         }
       }
+networks:
+  entrypoint_default:
+    external: true

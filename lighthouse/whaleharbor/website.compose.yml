@@ -1,0 +1,25 @@
+---
+services:
+  caddy:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.rule=Host(`whaleharbor.net`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.tls.certresolver=myresolver"
+    image: caddy:latest
+    restart: unless-stopped
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - ./website:/usr/share/caddy
+    expose: [ 80 ]
+configs:
+  caddyfile:
+    content: |
+      :80 {
+        root * /usr/share/caddy
+        file_server {
+          index index.html
+        }
+      }
