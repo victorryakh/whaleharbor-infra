@@ -1,5 +1,7 @@
 entrypoint/acme
 entrypoint/.env
+aiesecmoscow/.docmost.env
+aiesecmoscow/.planka.env
 aiesecmoscow/nocodb
 aiesecmoscow/planka
 aiesecmoscow/docmost
