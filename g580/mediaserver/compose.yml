@@ -16,7 +16,7 @@ services:
       - 6881:6881/udp
     restart: unless-stopped
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: docker.io/jellyfin/jellyfin:latest
     restart: unless-stopped
     # host network intentional: Jellyfin requires direct LAN access for hardware-accelerated transcoding and DLNA discovery
     network_mode: host
@@ -25,7 +25,7 @@ services:
       - ./jellyfin-cache:/cache
       - ./media:/media
   nextcloud-db:
-    image: postgres:18
+    image: docker.io/postgres:18
     restart: unless-stopped
     ports:
       - 5433:5432
@@ -40,7 +40,7 @@ services:
       timeout: 5s
       retries: 5
   nextcloud-app:
-    image: nextcloud
+    image: docker.io/nextcloud:latest
     restart: unless-stopped
     depends_on:
       nextcloud-db:

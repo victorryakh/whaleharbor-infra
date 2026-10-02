@@ -2,7 +2,7 @@ name: net-whaleharbor-syncthing
 
 services:
   strelaysrv:
-    image: syncthing/relaysrv:2.0.14
+    image: docker.io/syncthing/relaysrv:2.0.14
     ports:
       - 22067:22067
       - 22070:22070
@@ -14,7 +14,7 @@ services:
     volumes:
       - ./strelaysrv:/var/strelaysrv
   stdiscosrv:
-    image: syncthing/discosrv:2.0.14
+    image: docker.io/syncthing/discosrv:2.0.14
     ports:
       - 8443:8443
     command:

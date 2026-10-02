@@ -2,7 +2,7 @@ name: net-whaleharbor-runner
 
 services:
   runner:
-    image: myoung34/github-runner:latest
+    image: docker.io/myoung34/github-runner:latest
     restart: unless-stopped
     env_file: ./runner/.env
     volumes:

@@ -6,7 +6,7 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.rule=Host(`whaleharbor.net`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.tls.certresolver=myresolver"
-    image: caddy:latest
+    image: docker.io/caddy:latest
     restart: unless-stopped
     configs:
       - source: caddyfile

@@ -5,7 +5,7 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`victorryakh.name`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=myresolver"
-    image: caddy:latest
+    image: docker.io/caddy:latest
     restart: unless-stopped
     configs:
       - source: caddyfile

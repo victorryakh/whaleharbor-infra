@@ -15,4 +15,4 @@ services:
       - NB_SETUP_KEY=${NB_SETUP_KEY}
     volumes:
       - ./netbird-client:/var/lib/netbird
-    image: netbirdio/netbird:latest
+    image: docker.io/netbirdio/netbird:latest

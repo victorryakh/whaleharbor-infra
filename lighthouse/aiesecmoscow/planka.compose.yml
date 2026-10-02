@@ -17,7 +17,7 @@ services:
         condition: service_healthy
 
   planka-db:
-    image: postgres:16-alpine
+    image: docker.io/postgres:16-alpine
     restart: unless-stopped
     volumes:
       - ./planka/db-data:/var/lib/postgresql/data
