@@ -12,7 +12,7 @@ services:
       NC_DB: "pg://nocodb-db:5432?u=postgres&p=xxx&d=root_db"
       NC_ADMIN_EMAIL: "admin@aiesecmoscow.whaleharbor.net"
       NC_ADMIN_PASSWORD: "xxx"
-image: "docker.io/nocodb/nocodb:latest"
+    image: "docker.io/nocodb/nocodb:latest"
     restart: unless-stopped
     volumes:
       - "./nocodb/app-data:/usr/app/data"
