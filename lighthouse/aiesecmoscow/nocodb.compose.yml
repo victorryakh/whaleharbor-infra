@@ -16,6 +16,8 @@ services:
     restart: unless-stopped
     volumes:
       - "./nocodb/app-data:/usr/app/data"
+    networks:
+      - entrypoint_default
   nocodb-db:
     environment:
       POSTGRES_DB: root_db
@@ -26,7 +28,13 @@ services:
       retries: 10
       test: "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""
       timeout: 2s
+    networks:
+      - entrypoint_default
     image: docker.io/postgres:16.6
     restart: unless-stopped
     volumes:
       - "./nocodb/db-data:/var/lib/postgresql/data"
+
+networks:
+  entrypoint_default:
+    external: true

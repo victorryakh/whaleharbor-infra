@@ -88,7 +88,34 @@ networks:
     external: true
 ```
 
-> Старые per-tenant сети (`<tenant>_default`) удалены — единая сеть устраняет необходимость править `entrypoint/compose.yml` при добавлении нового тенанта.
+И **каждый сервис** тенанта обязан явно присоединиться к ней:
+
+```yaml
+services:
+  <service>:
+    networks:
+      - entrypoint_default
+```
+
+Модули `<service>.compose.yml` дополнительно объявляют сеть у себя на верхнем уровне — иначе они не проходят `scripts/validate-compose.sh`, который проверяет каждый файл standalone:
+
+```yaml
+networks:
+  entrypoint_default:
+    external: true
+```
+
+> **Почему нужны оба блока.** Top-level `networks:` — это только декларация доступной сети, она ни к чему не подключает. Сервис без своего `networks:` попадает в неявную сеть `<tenant>_default`. Traefik берёт адрес бэкенда из первой сети контейнера (`pkg/provider/docker → getIPAddress`), поэтому при расхождении сетей он дёргает IP чужого docker-моста, а `DOCKER-ISOLATION-STAGE-*` дропает такой трафик — отсюда `504 ... i/o timeout`.
+
+> Старые per-tenant сети (`<tenant>_default`) больше не используются — единая сеть устраняет необходимость править `entrypoint/compose.yml` при добавлении нового тенанта. БД/Redis тенанта тоже переводятся на `entrypoint_default`, иначе приложение перестанет видеть их.
+
+Проверка после правки:
+
+```bash
+docker compose config --format json | jq '.services | to_entries[] | {(.key): (.value.networks | keys)}'
+```
+
+Все сервисы должны показывать `["entrypoint_default"]`.
 
 ### Cross-host
 

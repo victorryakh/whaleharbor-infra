@@ -11,6 +11,8 @@ services:
     configs:
       - source: nginx-hub-redirect
         target: /etc/nginx/conf.d/default.conf
+    networks:
+      - entrypoint_default
 
 configs:
   nginx-hub-redirect:
@@ -20,3 +22,7 @@ configs:
         server_name hub.aiesecmoscow.ru;
         return 301 https://sites.google.com/aiesec.net/lc-moscow-pride$$request_uri;
       }
+
+networks:
+  entrypoint_default:
+    external: true

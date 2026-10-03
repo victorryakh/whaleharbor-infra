@@ -21,7 +21,23 @@ labels:
 #   <fqdn>  — публичный домен сервиса (должен быть в SAN-листе Traefik,
 #             см. entrypoint/compose.yml → --entrypoints.websecure.http.tls.domains).
 #
+# Пример целиком (labels + networks):
+#     services:
+#       <name>:
+#         labels:
+#           - "traefik.enable=true"
+#           - "traefik.http.routers.<name>.rule=Host(`<fqdn>`)"
+#           - "traefik.http.routers.<name>.entrypoints=websecure"
+#           - "traefik.http.routers.<name>.tls.certresolver=myresolver"
+#         networks:
+#           - entrypoint_default
+#
 # Сеть: сервис должен быть в `entrypoint_default` (external network, см. CONTRIBUTE.md §4).
+# Помимо лейблов у сервиса ОБЯЗАТЕЛЬНО должен быть блок:
+#     networks:
+#       - entrypoint_default
+# Top-level объявление сети в root-compose тенанта само по себе сервис
+# в сеть не подключает — без этого блока Traefik получит 504 i/o timeout.
 #
 # Cross-host сервисы (immich, homebox, hermes) НЕ используют docker-labels —
 # их маршруты описаны статически в entrypoint/compose.yml → configs.traefik.content

@@ -14,6 +14,8 @@ services:
     volumes:
       - ./website:/usr/share/caddy
     expose: [ 80 ]
+    networks:
+      - entrypoint_default
 configs:
   caddyfile:
     content: |
@@ -23,3 +25,7 @@ configs:
           index index.html
         }
       }
+
+networks:
+  entrypoint_default:
+    external: true

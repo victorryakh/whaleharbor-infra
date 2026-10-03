@@ -178,7 +178,7 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
      traefik.http.routers.<name>.entrypoints=websecure
      traefik.http.routers.<name>.tls.certresolver=myresolver
      ```
-   - контейнер должен быть в сети `entrypoint_default` — все тенанты на `lighthouse` совместно используют одну внешнюю сеть, объявленную в `lighthouse/entrypoint/compose.yml` (Traefik подключён к ней же). В тенанте — `networks: entrypoint_default: external: true`.
+   - контейнер должен быть в сети `entrypoint_default` — все тенанты на `lighthouse` совместно используют одну внешнюю сеть, объявленную в `lighthouse/entrypoint/compose.yml` (Traefik подключён к ней же). У **каждого** сервиса тенанта должно быть `networks: [entrypoint_default]`; одно объявление `networks: entrypoint_default: external: true` в корне тенанта — только декларация, сервисы в сеть не подключает (см. CONTRIBUTE.md §4).
 5. **Если сервис живёт на другом хосте (`g580`, `rpi4`):**
    - открыть порт контейнера на хосте (`ports: ...`);
    - добавить в `lighthouse/entrypoint/compose.yml → configs.traefik.content` блок:

@@ -13,6 +13,8 @@ services:
     volumes:
       - ./static:/usr/share/caddy
     expose: [ 80 ]
+    networks:
+      - entrypoint_default
 
 configs:
   caddyfile:

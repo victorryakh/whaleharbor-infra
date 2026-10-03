@@ -15,6 +15,8 @@ services:
     depends_on:
       planka-db:
         condition: service_healthy
+    networks:
+      - entrypoint_default
 
   planka-db:
     image: docker.io/postgres:16-alpine
@@ -29,3 +31,9 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - entrypoint_default
+
+networks:
+  entrypoint_default:
+    external: true
