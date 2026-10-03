@@ -60,6 +60,11 @@ configs:
       http.routers.hermes.entryPoints = ["websecure"]
       http.routers.hermes.tls.certResolver = "myresolver"
       http.services.hermes.loadBalancer.servers = [{ url = "http://rpi4.netbird.cloud:9119" }]
+      http.routers.kuma.rule = "Host(`uptime.whaleharbor.net`)"
+      http.routers.kuma.service = "kuma"
+      http.routers.kuma.entryPoints = ["websecure"]
+      http.routers.kuma.tls.certResolver = "myresolver"
+      http.services.kuma.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3001" }]
 networks:
   entrypoint_default:
     external: true
