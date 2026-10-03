@@ -1,7 +1,6 @@
 ---
 include:
   - path:
-    - ./kuma.compose.yml
     - ./website.compose.yml
 networks:
   entrypoint_default:

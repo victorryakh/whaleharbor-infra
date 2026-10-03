@@ -2,6 +2,7 @@ aiesecmoscow/homebox/homebox
 aiesecmoscow/immich/library
 aiesecmoscow/immich/model-cache
 aiesecmoscow/immich/postgres
+whaleharbor/kuma
 mediaserver/jellyfin-cache
 mediaserver/jellyfin-config
 mediaserver/media
