@@ -1,0 +1,3 @@
+[submodule "lighthouse/victorryakh/website"]
+	path = lighthouse/victorryakh/website
+	url = https://github.com/victorryakh/victorryakh.github.io.git
