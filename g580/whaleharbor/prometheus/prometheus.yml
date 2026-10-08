@@ -1,0 +1,21 @@
+global:
+  scrape_interval: 30s
+  evaluation_interval: 30s
+  external_labels:
+    cluster: whaleharbor
+    monitor: g580
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: node-exporter
+    static_configs:
+      - targets:
+          - g580.netbird.cloud:9100
+          - lighthouse.netbird.cloud:9100
+          - rpi4.netbird.cloud:9100
+          - rpi3.netbird.cloud:9100
+          - x552e.netbird.cloud:9100
+          - srv.netbird.cloud:9100
