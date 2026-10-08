@@ -14,6 +14,11 @@ services:
       - "--entrypoints.web.http.redirections.entryPoint.scheme=https"
       - "--entrypoints.web.http.redirections.entrypoint.permanent=true"
       - "--entrypoints.websecure.address=:443"
+      
+      # Fix for Immich. See https://docs.immich.app/administration/reverse-proxy/
+      - "--entrypoints.websecure.transport.respondingTimeouts.readTimeout=600s"
+      - "--entrypoints.websecure.transport.respondingTimeouts.idleTimeout=600s"
+
       - "--entrypoints.websecure.http.tls.domains[0].main=aiesecmoscow.whaleharbor.net"
       - "--entrypoints.websecure.http.tls.domains[0].sans=*.aiesecmoscow.whaleharbor.net"
       - "--entrypoints.websecure.http.tls.domains[0].main=whaleharbor.net"
@@ -38,8 +43,6 @@ services:
       - source: traefik
         target: /config/dynamic/traefik.toml
     restart: unless-stopped
-    networks:
-      - entrypoint_default
 
 configs:
   traefik:
@@ -65,6 +68,8 @@ configs:
       http.routers.kuma.entryPoints = ["websecure"]
       http.routers.kuma.tls.certResolver = "myresolver"
       http.services.kuma.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3001" }]
+
 networks:
   entrypoint_default:
-    external: true
+    driver: overlay
+    attachable: true
