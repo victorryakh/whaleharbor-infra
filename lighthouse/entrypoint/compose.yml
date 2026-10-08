@@ -68,6 +68,11 @@ configs:
       http.routers.kuma.entryPoints = ["websecure"]
       http.routers.kuma.tls.certResolver = "myresolver"
       http.services.kuma.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3001" }]
+      http.routers.grafana.rule = "Host(`monitor.whaleharbor.net`)"
+      http.routers.grafana.service = "grafana"
+      http.routers.grafana.entryPoints = ["websecure"]
+      http.routers.grafana.tls.certResolver = "myresolver"
+      http.services.grafana.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3000" }]
 
 networks:
   entrypoint_default:
