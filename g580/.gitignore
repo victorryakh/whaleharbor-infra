@@ -3,9 +3,13 @@ aiesecmoscow/immich/library
 aiesecmoscow/immich/model-cache
 aiesecmoscow/immich/postgres
 whaleharbor/kuma
+whaleharbor/env
 mediaserver/jellyfin-cache
 mediaserver/jellyfin-config
 mediaserver/media
 mediaserver/nextcloud-data
 mediaserver/nextcloud-db
 mediaserver/qbittorrent-data
+whaleharbor/grafana/.env
+whaleharbor/grafana/data
+whaleharbor/prometheus/data
