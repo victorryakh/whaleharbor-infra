@@ -25,7 +25,8 @@
 ├── .gitignore               # глобальные исключения (.env и пр.)
 ├── common/                  # общие куски, переносимые на любой хост
 │   ├── netbird.compose.yml
-│   └── netbird-client.env.example
+│   ├── netbird-client.env.example
+│   └── snowflake.compose.yml
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
 │   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
 │   ├── whaleharbor/         # сайт, kuma, syncthing relay/discovery, rustdesk
@@ -91,6 +92,7 @@
 | rpi4 | victorryakh | Hermes (agent gateway) | public (через Traefik) | `hermes.whaleharbor.net` |
 | rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
+| common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
 
 Cross-host маршруты (`immich`, `homebox`, `hermes`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
@@ -210,3 +212,4 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 5. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
 6. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
 7. `g580/mediaserver/nextcloud` хранит данные в `./nextcloud-data` и `./nextcloud-db` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
+8. `common/snowflake.compose.yml` развёрнут на хосте `v15-g5-irl` как часть compose-проекта `common` (вместе с `node_exporter` и `sing-box`); на `lighthouse`/`g580`/`rpi4` не подключён. Файл не включён в `common/compose.yml` через `include:`, поэтому `up -d --remove-orphans` от корневого `compose.yml` его удалит — как и `up -d --remove-orphans` от самого модуля удалит остальные контейнеры проекта.
