@@ -4,6 +4,7 @@ include:
     - ./docmost.compose.yml
     - ./nocodb.compose.yml
     - ./hub-redirect.compose.yml
+
 networks:
   entrypoint_default:
     external: true
