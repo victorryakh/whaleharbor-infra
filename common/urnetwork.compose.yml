@@ -1,0 +1,49 @@
+---
+# URnetwork community provider (miner) — docs: https://ur.xyz/docs/miner
+#
+# Отдельный compose-проект: имя задано явно, иначе файл подхватил бы проект
+# `common` (node_exporter, sing-box) и `up -d --remove-orphans` снёс бы его.
+name: net-whaleharbor-urnetwork
+#
+# Состояние устройства лежит в ~/.urnetwork. Каталог должен принадлежать root
+# и НЕ быть доступным на запись группе/остальным — иначе при каждом пересоздании
+# контейнера майнер регистрирует НОВОЕ устройство, а старый identity вместе с
+# историей кошелька теряется. Отсутствующий bind-mount Docker создаёт сам как
+# root:root 0755, это условие выполняется.
+#
+# Генерация g4: тег g4-latest сейчас указывает на тот же digest, что и
+# зафиксированная ниже версия. Для обновления — поднять тег в этом файле.
+#
+# ВНИМАНИЕ: host-порт 443 конфликтует с Traefik на `lighthouse`.
+#
+# Первый запуск на новой машине: `provide` без готового состояния завершается
+# кодом 3 («This device isn't signed in yet»). Нужно один раз подписать
+# устройство вручную:
+#   docker compose -f urnetwork.compose.yml run --rm urnetwork-provider auth
+#
+# Переход с docker run: контейнер с тем же именем надо удалить, иначе compose
+# упрётся в конфликт имени:
+#   docker rm -f urnetwork-provider
+services:
+  urnetwork-provider:
+    image: docker.io/bringyour/community-provider:2026.11.19-1103608200
+    container_name: urnetwork-provider
+    restart: unless-stopped
+    command:
+      - provide
+    ports:
+      # Extender carriers (https://ur.xyz/docs/miner/extender):
+      # TCP 443 — обязательный; UDP 443 (QUIC) и UDP 4053 (DNS) — рекомендуемые.
+      # UDP 53 не публикуем: он опционален, а на хосте его держит systemd-resolved.
+      - "443:443/tcp"
+      - "443:443/udp"
+      - "4053:4053/udp"
+    volumes:
+      - ~/.urnetwork:/root/.urnetwork
+    healthcheck:
+      # Код возврата: 0 — всё хорошо, 3 — нужна настройка, 4 — не запущен/не подключён.
+      test: ["CMD", "bringyour-provider", "status"]
+      interval: 60s
+      timeout: 15s
+      retries: 3
+      start_period: 60s
