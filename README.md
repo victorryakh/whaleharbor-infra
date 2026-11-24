@@ -27,7 +27,7 @@
 │   ├── netbird.compose.yml
 │   └── netbird-client.env.example
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
-│   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
+│   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare + Authelia
 │   ├── whaleharbor/         # сайт, kuma, ntfy, syncthing relay/discovery, rustdesk
 │   ├── victorryakh/         # личная страница victorryakh.name
 │   └── aiesecmoscow/        # planka, docmost, nocodb, hub-redirect
@@ -73,6 +73,7 @@
 | Хост | Тенант | Сервис | Доступ | Домен / адрес |
 |------|--------|--------|--------|---------------|
 | lighthouse | entrypoint | Traefik v3.3 + ACME/Cloudflare | public | — |
+| lighthouse | entrypoint | Authelia (forward-auth, WIP) | internal | — |
 | lighthouse | whaleharbor | Caddy + `website/index.html` | public | `whaleharbor.net` |
 | lighthouse | whaleharbor | Uptime Kuma | public | `uptime.whaleharbor.net` |
 | lighthouse | whaleharbor | Syncthing relay + discovery | public | `syncthing.whaleharbor.net:22067/8443` |

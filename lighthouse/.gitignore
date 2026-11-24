@@ -1,5 +1,7 @@
 entrypoint/acme
 entrypoint/.env
+entrypoint/authelia/secrets
+entrypoint/authelia/config/db.sqlite3
 aiesecmoscow/.docmost.env
 aiesecmoscow/.planka.env
 aiesecmoscow/nocodb

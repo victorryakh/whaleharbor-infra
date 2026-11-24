@@ -1,5 +1,23 @@
 ---
 services:
+  authelia:
+    image: 'docker.io/authelia/authelia:latest'
+    restart: 'unless-stopped'
+    environment:
+      # The image chowns /config on every start. Running it as root would
+      # hand the config directory on the host to root, and the deploy host
+      # could no longer write into it (git pull would fail). uid 1000 is the
+      # deploy user, so the directory stays writable.
+      PUID: '1000'
+      PGID: '1000'
+      AUTHELIA_IDENTITY_VALIDATION_RESET_PASSWORD_JWT_SECRET_FILE: '/secrets/JWT_SECRET'
+      AUTHELIA_SESSION_SECRET_FILE: '/secrets/SESSION_SECRET'
+      AUTHELIA_STORAGE_POSTGRES_PASSWORD_FILE: '/secrets/STORAGE_PASSWORD'
+      AUTHELIA_STORAGE_ENCRYPTION_KEY_FILE: '/secrets/STORAGE_ENCRYPTION_KEY'
+    volumes:
+      - './authelia/config:/config'
+      - './authelia/secrets:/secrets'
+
   traefik:
     image: "docker.io/traefik:v3.3"
     command:
