@@ -1,6 +1,6 @@
 # Вклад в net.whaleharbor / infra
 
-Этот документ фиксирует правила, по которым стоит добавлять и изменять сервисы в репозитории. Нормализует стиль, чтобы каждое изменение проходило локальную валидацию и не ломалось при ручном развёртывании.
+Этот документ фиксирует правила, по которым стоит добавлять и изменять сервисы в репозитории. Нормализует стиль, чтобы каждое изменение проходило CI-валидацию и не ломалось в `deploy.yml`.
 
 > Шпаргалка «как добавить новый сервис» продублирована в `README.md` (`Как добавить новый сервис`) — она остаётся точкой входа; здесь — нормативная база.
 
@@ -29,7 +29,7 @@
 
 | Файл | Назначение |
 |------|-----------|
-| `compose.yml` | Root-файл тенанта. Точное имя — иначе сплошной проход по хосту (`find … -name compose.yml`) его не подхватит. |
+| `compose.yml` | Root-файл тенанта. Точное имя — иначе деплой (`find … -name compose.yml`) его не подхватит. |
 | `<service>.compose.yml` | Модуль, подключаемый через `include:` из root. |
 | `<service>/compose.yml` | Альтернативный вариант — модуль в собственном подкаталоге. |
 | `env.example` | Bare-форма, единая на тенант. Используется в `common/`, `lighthouse/entrypoint/`, `g580/aiesecmoscow/immich/`. |
@@ -198,7 +198,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ---
 
-## 8. Валидация перед коммитом (pre-commit)
+## 8. CI-валидация (pre-commit)
 
 Перед коммитом запускается pre-commit-хук (см. `.pre-commit-config.yaml` в корне):
 
@@ -209,13 +209,13 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
     -exec sh -c 'cd "$(dirname "$1")" && docker compose -f "$(basename "$1")" config --quiet' _ {} \;
   ```
 
-Коммит невозможен, если хотя бы один файл невалиден — это автоматически закрывает класс ошибок «не выровнены отступы», «битая ссылка в `include:`», «отсутствует том».
+Merge невозможен, если хотя бы один файл невалиден — это автоматически закрывает класс ошибок «не выровнены отступы», «битая ссылка в `include:`», «отсутствует том».
 
 ---
 
 ## 9. Известные ограничения и drift
 
-- **`hub.aiesecmoscow.ru`** отсутствует в SAN-листе Traefik — TODO, требует решения по DNS/Cloudflare-токенам (см. `README.md:190`).
+- **`hub.aiesecmoscow.ru`** отсутствует в SAN-листе Traefik — TODO, требует решения по DNS/Cloudflare-токенам (см. `README.md:207`).
 - **Inlined-секреты** в `nocodb.compose.yml`, `homebox/compose.yml`, `docmost.compose.yml`, `mediaserver/compose.yml` — отдельный план с ротацией значений.
-- **`g580/aiesecmoscow/immich/.env`** — коммит секрета; см. `README.md:188`.
+- **`g580/aiesecmoscow/immich/.env`** — коммит секрета; см. `README.md:205`.
 - **Стиль каталогов в `lighthouse/whaleharbor/`** — смешение root-modules и subdir-modules; допустимо в рамках исторического наследия.
