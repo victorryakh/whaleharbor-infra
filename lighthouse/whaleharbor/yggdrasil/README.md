@@ -8,7 +8,7 @@ exposes no domain on whaleharbor.net.
 
 | File | Purpose |
 |---|---|
-| `compose.yml` | Service definition. Subdir-style module — picked up by `deploy.yml` via `find … -name compose.yml`. Project name: `net-whaleharbor-yggdrasil`. |
+| `compose.yml` | Service definition. Subdir-style module — picked up by the host-wide sweep (`find … -name compose.yml`). Project name: `net-whaleharbor-yggdrasil`. |
 | `entrypoint.sh` | Idempotent first-boot generator (`yggdrasil -genconf`) and admin-listen lock to localhost. |
 | `data/yggdrasil.conf` | Persistent HJSON config, generated on first run. Contains the node's persistent `PrivateKey`. Not in git. |
 | `.gitignore` | Excludes `data/`. |

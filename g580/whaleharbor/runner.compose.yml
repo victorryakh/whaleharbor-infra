@@ -1,9 +1,0 @@
----
-services:
-  runner:
-    image: docker.io/myoung34/github-runner:latest
-    restart: unless-stopped
-    env_file: ./runner/.env
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
-      - ./runner/data:/runner-data

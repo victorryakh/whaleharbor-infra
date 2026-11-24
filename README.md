@@ -14,7 +14,7 @@
 6. **TLS — через Cloudflare DNS-01.** Один ACME-резолвер `myresolver`; SAN-лист покрывает все публичные домены.
 7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
 8. **Секреты — `.env.example` + локальный `.env`.** Реальные секреты никогда не коммитятся; заготовки лежат рядом в `*.env.example`. Вольюмы с данными (Postgres, SQLite, фото, конфиги) вынесены в `.gitignore`.
-9. **Развёртывание — `git pull` + `docker compose up -d` через GitHub Actions.** Каждый compose автономен и может быть поднят вручную; в обычном режиме доставка идёт через self-hosted runner на `g580` (см. «CI/CD»).
+9. **Развёртывание — вручную: `git pull` + `docker compose up -d` на каждом хосте.** Каждый compose автономен; автоматической доставки нет — CI/CD отложен в отдельную ветку (см. «Автоматическая доставка»).
 
 ## Структура репозитория
 
@@ -142,29 +142,11 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 (`-name compose.yml` — точное совпадение имени, поэтому include-модули `*.compose.yml` пропускаются.)
 
-### CI/CD
+### Автоматическая доставка
 
-Доставка на хосты идёт через GitHub Actions. Триггер — push в `main` (деплоит на все хосты) или `workflow_dispatch` (можно выбрать один хост). Workflow: `.github/workflows/deploy.yml`. По SSH заходит на `lighthouse`, `g580`, `rpi4` (через Netbird — `<host>.netbird.cloud`) и выполняет на каждом `git pull --ff-only` + пробежку `find … -name compose.yml | xargs docker compose up -d`.
+Автоматического деплоя на проде нет. GitHub Actions-воркфлоу, self-hosted runner и связанные с ними compose-файлы убраны из `main` и отложены в ветку [`feat/cicd-parked`](https://github.com/victorryakh/infra/tree/feat/cicd-parked) — вернуть их можно merge'ем этой ветки, когда доставка понадобится.
 
-**Раннер.** Self-hosted runner поднят на `g580` через `g580/whaleharbor/runner.compose.yml` (тенант `whaleharbor`, имя `net-whaleharbor-runner`). Имя в GitHub: `g580-ci`, метки `self-hosted,linux,docker`. Compose-файл раннера **не** попадает в авто-деплой (его имя `runner.compose.yml`, а `find` ищет точное `compose.yml`), поэтому раннер не перезапускает сам себя во время выполняемого job.
-
-**Секреты GitHub** (репозиторий `victorryakh/infra → Settings → Secrets and variables → Actions`):
-
-| Секрет | Назначение |
-|--------|-----------|
-| `CI_SSH_KEY` | Приватный ed25519 без passphrase. Публичный — в `~<DEPLOY_USER>/.ssh/authorized_keys` на всех хостах. |
-| `CI_SSH_USER` | Имя пользователя-деплойера (должно быть одинаковым на `lighthouse`, `g580`, `rpi4`). |
-| `CI_KNOWN_HOSTS` | Вывод `ssh-keyscan lighthouse.netbird.cloud g580.netbird.cloud rpi4.netbird.cloud`. |
-| `RUNNER_REPOSITORY` | `victorryakh/infra` (только для первичной регистрации раннера). |
-| `RUNNER_TOKEN` | Одноразовый токен из Settings → Actions → Runners. После регистрации можно удалить. |
-
-`CF_DNS_API_TOKEN`, `NB_SETUP_KEY`, БД-пароли и т. п. — **не** в GitHub, остаются в локальных `.env` на хостах.
-
-**Ручной деплой на один хост.** Actions → Deploy → Run workflow → `host: lighthouse|g580|rpi4|all` (по умолчанию `all`). Пропущенные хосты логируются как `[$host] skipped (dispatch=…)`.
-
-**Откат.** Через Git: `git revert <sha> && git push` — следующий push в `main` (или `workflow_dispatch`) заберёт откат на все машины. Если локальный клон на хосте расходится с `origin/main` и `git pull --ff-only` падает, починить вручную: `ssh DEPLOY_USER@<host> 'cd /opt/infra && git fetch && git reset --hard origin/main'`.
-
-**Известные компромиссы.** CI не валидирует YAML/`include:` до деплоя — ошибки всплывают на хосте. Compose-валидация доступна через pre-commit-хук (см. `.pre-commit-config.yaml` и `scripts/validate-compose.sh`). При выключенном `g580` CI недоступен (раннер там же).
+Пока ветка не слита, развёртывание выполняется вручную на каждом хосте (см. «Обновление вручную» и «Поднятие всего стека на хосте» выше).
 
 ## Как добавить новый сервис
 
