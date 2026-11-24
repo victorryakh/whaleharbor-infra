@@ -2,6 +2,7 @@
 include:
   - path:
     - ./website.compose.yml
+    - ./ntfy.compose.yml
 networks:
   entrypoint_default:
     external: true

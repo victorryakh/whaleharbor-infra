@@ -13,3 +13,6 @@ whaleharbor/syncthing/stdiscosrv
 whaleharbor/syncthing/strelaysrv
 whaleharbor/beszel/*
 !whaleharbor/beszel/README.md
+whaleharbor/.ntfy.env
+whaleharbor/ntfy/cache
+whaleharbor/ntfy/lib

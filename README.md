@@ -28,7 +28,7 @@
 │   └── netbird-client.env.example
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
 │   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
-│   ├── whaleharbor/         # сайт, kuma, syncthing relay/discovery, rustdesk
+│   ├── whaleharbor/         # сайт, kuma, ntfy, syncthing relay/discovery, rustdesk
 │   ├── victorryakh/         # личная страница victorryakh.name
 │   └── aiesecmoscow/        # planka, docmost, nocodb, hub-redirect
 ├── g580/                    # домашний «metal»-хост — тяжёлые/ёмкие сервисы
@@ -77,6 +77,7 @@
 | lighthouse | whaleharbor | Uptime Kuma | public | `uptime.whaleharbor.net` |
 | lighthouse | whaleharbor | Syncthing relay + discovery | public | `syncthing.whaleharbor.net:22067/8443` |
 | lighthouse | whaleharbor | RustDesk hbbs + hbbr | public (host net) | `rustdesk.whaleharbor.net` |
+| lighthouse | whaleharbor | ntfy (push-уведомления) | public | `push.whaleharbor.net` |
 | lighthouse | victorryakh | Caddy + `static/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |
