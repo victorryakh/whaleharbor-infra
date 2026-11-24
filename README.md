@@ -77,6 +77,7 @@
 | lighthouse | whaleharbor | Uptime Kuma | public | `uptime.whaleharbor.net` |
 | lighthouse | whaleharbor | Syncthing relay + discovery | public | `syncthing.whaleharbor.net:22067/8443` |
 | lighthouse | whaleharbor | RustDesk hbbs + hbbr | public (host net) | `rustdesk.whaleharbor.net` |
+| lighthouse | whaleharbor | Yggdrasil-go (IPv6 overlay peer) | public (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
 | lighthouse | victorryakh | Caddy + `static/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |
