@@ -5,3 +5,7 @@ victorryakh/ollama/
 victorryakh/searxng/
 victorryakh/mcphub/mcp_settings.json
 victorryakh/litellm/*
+whaleharbor/.env
+whaleharbor/*.env
+whaleharbor/data
+whaleharbor/postgres-data
