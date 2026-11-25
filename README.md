@@ -37,7 +37,7 @@
 │   └── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
     ├── victorryakh/         # hermes, mcphub, searxng + valkey
-    └── whaleharbor/         # supersync (сервер синхронизации Super Productivity)
+    └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
 ```
 
 ## Сетевая схема
@@ -64,7 +64,7 @@
         │  immich, homebox │  │ hermes (public)   │
         │  qbittorrent,    │  │ mcphub, searxng,  │
         │  jellyfin,       │  │ valkey (LAN)      │
-         │  nextcloud       │  │ supersync (public)│
+        │  nextcloud       │  │                   │
         └──────────────────┘  └───────────────────┘
 ```
 
@@ -94,7 +94,7 @@
 | rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
 | common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
-| rpi4 | whaleharbor | SuperSync (сервер синхронизации Super Productivity) + Postgres | public (через Traefik) | `superproductivity-sync.whaleharbor.net` |
+| rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
 Cross-host маршруты (например, `immich`, `homebox`, `hermes`, `supersync`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
@@ -103,7 +103,6 @@ Cross-host маршруты (например, `immich`, `homebox`, `hermes`, `s
 | Домен | Назначение |
 |-------|------------|
 | `whaleharbor.net` и `*.whaleharbor.net` | Главный публичный домен сети. Сертификат через `myresolver`. |
-| `superproductivity-sync.whaleharbor.net` | SuperSync. TLS через `myresolver` на роутере `supersync`. |
 | `aiesecmoscow.whaleharbor.net` и `*.aiesecmoscow.whaleharbor.net` | Поддомен для рабочих сервисов AIESEC Moscow. |
 | `victorryakh.name` и `*.victorryakh.name` | Личный домен автора. |
 | `hub.aiesecmoscow.ru` | Сторонний домен для hub-redirect (см. «Известные ограничения»). |
@@ -153,33 +152,6 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 Пока ветка не слита, развёртывание выполняется вручную на каждом хосте (см. «Обновление вручную» и «Поднятие всего стека на хосте» выше).
 
-### SuperSync (`rpi4/whaleharbor`)
-
-Сервер синхронизации Super Productivity: готовый образ `ghcr.io/super-productivity/supersync` (linux/arm64 есть) + Postgres 16.
-
-Публичный адрес — `https://superproductivity-sync.whaleharbor.net`. Traefik на `lighthouse` завершает TLS и передаёт запросы на `http://rpi4.netbird.cloud:1900` через Netbird. Клиентам Netbird не нужен. Порт `1900` привязан к Netbird IPv4 узла `rpi4`; Postgres не публикует порт.
-
-1. На хосте `rpi4`:
-   ```bash
-   cd /opt/infra/rpi4/whaleharbor
-   test -f .env || cp env.example .env
-   chmod 600 .env
-   # JWT_SECRET: openssl rand -base64 32   (минимум 32 символа, иначе сервер не стартует)
-   # POSTGRES_PASSWORD: openssl rand -hex 24
-   # SUPERSYNC_BIND_IP: IPv4-адрес rpi4 в NetBird, не LAN-адрес и не 0.0.0.0
-   # TRUST_PROXY: Netbird IPv4 узла lighthouse (заменить старое loopback,uniquelocal)
-   # ALLOWED_EMAILS: список разрешённых адресов или правил *@domain
-   $EDITOR .env
-   docker compose up -d
-   ```
-   Каталоги данных (`data/`, `postgres-data/`) Docker создаст сам; `postgres-data` принадлежит uid 70 и закрыт правами 0700, поэтому бэкап — через `sudo`.
-   Миграции БД выполняет сам контейнер при старте (`RUN_MIGRATIONS_ON_STARTUP=true`) — отдельного шага деплоя не нужно. При первом запуске в логах будут ошибки `P3018` от `CREATE INDEX CONCURRENTLY`: это штатная авто-восстановительная ветка мигратора, успех — `All migrations have been successfully applied`.
-   При обновлении существующего `.env` сохраните JWT-секрет и пароль БД. До запуска замените старые `PUBLIC_URL`, `WEBAUTHN_RP_ID` и `WEBAUTHN_ORIGIN` значениями из `env.example`. Настройте рабочий SMTP: регистрация, вход и восстановление используют magic-link из письма. После смены RP ID старые passkey не работают.
-2. В политике Netbird разрешите `lighthouse` доступ к TCP `1900` на `rpi4` и ограничьте прямой доступ других узлов к этому порту. На `lighthouse` примените `lighthouse/entrypoint/compose.yml`. Укажите DNS-запись `superproductivity-sync.whaleharbor.net` на публичный IP `lighthouse`. Проверьте с внешней сети: `curl -fsS https://superproductivity-sync.whaleharbor.net/health`.
-3. В клиенте Super Productivity: Settings → Sync → SuperSync → server URL `https://superproductivity-sync.whaleharbor.net`.
-
-`TEST_MODE` из upstream E2E-compose не включается: он открывает неаутентифицированные `/api/test/*`, которые стирают всех пользователей и операции.
-
 ## Как добавить новый сервис
 
 1. Выбрать хост и тенант. Если подходящего каталога нет — создать `<host>/<tenant>/<service>/`.
@@ -225,5 +197,3 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 6. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
 7. `g580/mediaserver/nextcloud` хранит данные в `./nextcloud-data` и `./nextcloud-db` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
 8. `common/snowflake.compose.yml` развёрнут на хосте `v15-g5-irl` как часть compose-проекта `common` (вместе с `node_exporter` и `sing-box`); на `lighthouse`/`g580`/`rpi4` не подключён. Файл не включён в `common/compose.yml` через `include:`, поэтому `up -d --remove-orphans` от корневого `compose.yml` его удалит — как и `up -d --remove-orphans` от самого модуля удалит остальные контейнеры проекта.
-9. Upstream считает схему SuperSync за сторонним reverse proxy непротестированной. После деплоя проверьте не только `/health`, но и вход по ссылке из письма и синхронизацию клиента.
-10. SuperSync в статусе beta, self-hosting поддерживается частично. Данные лежат в bind mount `rpi4/whaleharbor/postgres-data` (uid 70, права 0700) — бэкапа вне машины нет, копировать с `sudo`.
