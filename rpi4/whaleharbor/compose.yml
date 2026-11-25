@@ -1,0 +1,9 @@
+---
+#
+# Тенант whaleharbor на хосте rpi4.
+#
+# Модули подключаются через include:, поэтому деплой (`find … -name compose.yml`)
+# поднимает стек ровно один раз — из этого каталога.
+include:
+  - path:
+    - ./supersync.compose.yml
