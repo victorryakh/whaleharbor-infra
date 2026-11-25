@@ -63,6 +63,12 @@ configs:
       http.routers.hermes.entryPoints = ["websecure"]
       http.routers.hermes.tls.certResolver = "myresolver"
       http.services.hermes.loadBalancer.servers = [{ url = "http://rpi4.netbird.cloud:9119" }]
+      http.routers.supersync.rule = "Host(`superproductivity-sync.whaleharbor.net`)"
+      http.routers.supersync.service = "supersync"
+      http.routers.supersync.entryPoints = ["websecure"]
+      http.routers.supersync.tls.certResolver = "myresolver"
+      http.routers.supersync.tls.domains = [{ main = "superproductivity-sync.whaleharbor.net" }]
+      http.services.supersync.loadBalancer.servers = [{ url = "http://rpi4.netbird.cloud:1900" }]
       http.routers.kuma.rule = "Host(`uptime.whaleharbor.net`)"
       http.routers.kuma.service = "kuma"
       http.routers.kuma.entryPoints = ["websecure"]

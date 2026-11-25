@@ -6,9 +6,8 @@
 # так что Raspberry Pi 4 подходит). Схема стека и набор переменных окружения
 # взяты из upstream packages/super-sync-server/docker-compose.yml, отличия:
 #   * образ не собирается, а тянется готовым (в upstream E2E-compose — build:);
-#   * Caddy убран и публичного доступа нет: сервер живёт только внутри
-#     mesh-сети Netbird, адрес для клиентов — http://rpi4.netbird.cloud:1900
-#     (http, без TLS — поэтому NODE_ENV не 'production', см. ниже);
+#   * вместо Caddy — Traefik на lighthouse; бэкенд доступен через Netbird,
+#     публичный адрес — https://superproductivity-sync.whaleharbor.net;
 #   * лимиты памяти и параметры Postgres урезаны под Raspberry Pi 4;
 #   * TEST_MODE из upstream E2E-compose НЕ включается намеренно: он открывает
 #     неаутентифицированные /api/test/* (сброс всех пользователей и операций).
@@ -27,11 +26,7 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      # Не 'production': upstream требует https у PUBLIC_URL в production, а
-      # в mesh-сети TLS нет (Traefik терминирует TLS только для публичных
-      # доменов). 'staging' — это «не-production» без побочного эффекта
-      # 'development', который логирует каждый запрос Prisma с параметрами.
-      - NODE_ENV=staging
+      - NODE_ENV=production
       - HOST=0.0.0.0
       - PORT=1900
       - DATA_DIR=/app/data
@@ -43,23 +38,15 @@ services:
       - RUN_MIGRATIONS_ON_STARTUP=true
       - MIGRATE_RECOVERY_RUNTIME=compose
       - JWT_SECRET=${JWT_SECRET}
-      # Адрес, по которому клиенты ходят в сервер: внутри mesh — без TLS,
-      # поэтому http. В 'production' upstream требует https.
-      - PUBLIC_URL=${PUBLIC_URL:-http://rpi4.netbird.cloud:1900}
+      - PUBLIC_URL=${PUBLIC_URL:-https://superproductivity-sync.whaleharbor.net}
       # Десктопные и мобильные клиенты в CORS-записи не нужны, значение по
       # умолчанию — для официального веб-клиента.
       - CORS_ORIGINS=${CORS_ORIGINS:-https://app.super-productivity.com}
-      # Перед сервером прокси нет, клиент приходит напрямую по mesh — чужим
-      # X-Forwarded-For не доверяем, иначе rate-limit обходится подменой
-      # заголовка. Значение придётся расширить, если перед сервером появится
-      # Traefik.
-      - TRUST_PROXY=${TRUST_PROXY:-loopback,uniquelocal}
-      # Passkey требует secure context (https), поэтому в mesh-режиме по http
-      # он не заработает: вход — по magic-link из письма.
-      - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-rpi4.netbird.cloud}
-      - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-http://rpi4.netbird.cloud:1900}
-      # Пусто = регистрация открыта всем, кто достал до сервера.
-      - ALLOWED_EMAILS=${ALLOWED_EMAILS:-}
+      # Доверяем X-Forwarded-* только от Netbird IPv4 узла lighthouse.
+      - TRUST_PROXY=${TRUST_PROXY:?Set TRUST_PROXY to the Netbird IPv4 address of lighthouse}
+      - WEBAUTHN_RP_ID=${WEBAUTHN_RP_ID:-superproductivity-sync.whaleharbor.net}
+      - WEBAUTHN_ORIGIN=${WEBAUTHN_ORIGIN:-https://superproductivity-sync.whaleharbor.net}
+      - ALLOWED_EMAILS=${ALLOWED_EMAILS:?Set ALLOWED_EMAILS before publishing SuperSync}
       # SMTP обязателен: без него регистрация и вход по magic-link не
       # работают (в 'production' сервер вообще не стартует, в остальных режимах
       # подставляет одноразовый ящик Ethereal — письма уйдут в никуда).
@@ -73,7 +60,7 @@ services:
       # OOM-kill. В образе по умолчанию 576 — под лимит 768m.
       - NODE_OPTIONS=--max-old-space-size=384
     ports:
-      # Точка входа для клиентов внутри mesh: http://rpi4.netbird.cloud:1900
+      # Бэкенд для Traefik; порт не привязан к LAN или публичному IP.
       - "${SUPERSYNC_BIND_IP:?Set SUPERSYNC_BIND_IP to the NetBird IPv4 address of rpi4}:1900:1900"
     volumes:
       # Bind mount, как в остальных стеках репозитория. Каталог создаётся
