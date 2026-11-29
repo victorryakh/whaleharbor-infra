@@ -36,7 +36,8 @@
 │   ├── aiesecmoscow/        # immich, homebox
 │   └── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
-    └── victorryakh/         # hermes, mcphub, searxng + valkey
+    ├── victorryakh/         # hermes, mcphub, searxng + valkey
+    └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
 ```
 
 ## Сетевая схема
@@ -67,7 +68,7 @@
         └──────────────────┘  └───────────────────┘
 ```
 
-Внутри mesh Traefik обращается к контейнерам по адресам вида `http://<host>.netbird.cloud:<port>`. Эти адреса зафиксированы в `lighthouse/entrypoint/compose.yml → configs.traefik.content` (Immich `:2283`, Homebox `:3100`, Hermes `:9119`).
+Внутри mesh Traefik обращается к контейнерам по адресам вида `http://<host>.netbird.cloud:<port>`. Эти адреса зафиксированы в `lighthouse/entrypoint/compose.yml → configs.traefik.content` (Immich `:2283`, Homebox `:3100`, Hermes `:9119`, SuperSync `:1900`).
 
 ## Сервисы, тенанты и домены
 
@@ -93,8 +94,9 @@
 | rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
 | common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
+| rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
-Cross-host маршруты (`immich`, `homebox`, `hermes`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
+Cross-host маршруты (например, `immich`, `homebox`, `hermes`, `supersync`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
 ## Домены и TLS
 
