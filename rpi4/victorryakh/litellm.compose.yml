@@ -1,3 +1,4 @@
+---
 services:
   litellm-app:
     image: docker.litellm.ai/berriai/litellm:main-stable

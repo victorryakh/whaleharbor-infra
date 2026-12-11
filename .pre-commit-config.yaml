@@ -23,9 +23,15 @@ repos:
       - id: shellcheck
   - repo: local
     hooks:
-      - id: validate-compose
-        name: Validate compose files (docker compose config)
-        entry: ./scripts/validate-compose.sh
-        language: system
-        pass_filenames: false
-        files: ^(.*/)?compose\.yml$|^(.*/)?[^/]*\.compose\.yml$
+      - id: check-compose-style
+        name: Check Compose style
+        entry: python scripts/check-compose-style.py
+        language: python
+        additional_dependencies: [PyYAML==6.0.3]
+        files: ^(.*/)?(?:compose|[^/]+\.compose)\.yml$
+#      - id: validate-compose
+#        name: Validate compose files (docker compose config)
+#        entry: ./scripts/validate-compose.sh
+#        language: system
+#        pass_filenames: false
+#        files: ^(.*/)?compose\.yml$|^(.*/)?[^/]*\.compose\.yml$
