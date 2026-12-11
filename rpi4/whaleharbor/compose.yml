@@ -6,4 +6,5 @@
 # поднимает стек ровно один раз — из этого каталога.
 include:
   - path:
-    - ./supersync.compose.yml
+    - ./superproductivity.compose.yml
+

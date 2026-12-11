@@ -1,14 +1,20 @@
 ---
+include:
+  - ./litellm.compose.yml
+
 services:
 
   hermes:
-    image: docker.io/nousresearch/hermes-agent:latest
+    build:
+      context: ./hermes
     restart: unless-stopped
     command: gateway run
     depends_on:
       searxng-core:
         condition: service_started
     environment:
+      - PUID=1000
+      - PGID=1000
       - HERMES_UID=1000
       - HERMES_GID=1000
       - HERMES_DASHBOARD=1
@@ -23,7 +29,7 @@ services:
       - ./hermes/.env:/opt/data/.env
       - ./hermes/entrypoint.sh:/opt/entrypoint.sh:ro
       - /opt/infra:/opt/deployment:ro
-
+    # entrypoint: ['sh', '/opt/entrypoint.sh']
 #  ollama:
 #    image: docker.io/ollama/ollama:latest
 #    ports:
@@ -32,17 +38,17 @@ services:
 #      - ./ollama:/root/.ollama:Z
 #    restart: unless-stopped
 
-  mcphub:
-    image: docker.io/samanhappy/mcphub:latest
-    ports:
-      - "3000:3000"
-    volumes:
-      - ./mcphub/mcp_settings.json:/app/mcp_settings.json:Z
-    environment:
-      - PORT=3000
-      - BASE_PATH=
-      - INIT_TIMEOUT=300000
-    restart: unless-stopped
+#  mcphub:
+#    image: docker.io/samanhappy/mcphub:latest
+#    ports:
+#      - "3000:3000"
+#    volumes:
+#      - ./mcphub/mcp_settings.json:/app/mcp_settings.json:Z
+#    environment:
+#      - PORT=3000
+#      - BASE_PATH=
+#      - INIT_TIMEOUT=300000
+#    restart: unless-stopped
 
   searxng-core:
     image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
@@ -62,3 +68,13 @@ services:
     restart: unless-stopped
     volumes:
       - ./searxng/valkey-data:/data/:Z
+
+  crawl4ai:
+    image: docker.io/unclecode/crawl4ai:0.9.4
+    ports:
+      - "11235:11235"
+    shm_size: "1g"
+    environment:
+      CRAWL4AI_API_TOKEN: "xxx"
+    restart: unless-stopped
+

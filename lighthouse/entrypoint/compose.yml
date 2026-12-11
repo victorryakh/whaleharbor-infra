@@ -73,7 +73,11 @@ configs:
       http.routers.grafana.entryPoints = ["websecure"]
       http.routers.grafana.tls.certResolver = "myresolver"
       http.services.grafana.loadBalancer.servers = [{ url = "http://g580.netbird.cloud:3000" }]
-
+      http.routers.vaultwarden.rule = "Host(`vw.whaleharbor.net`)"
+      http.routers.vaultwarden.service = "vaultwarden"
+      http.routers.vaultwarden.entryPoints = ["websecure"]
+      http.routers.vaultwarden.tls.certResolver = "myresolver"
+      http.services.vaultwarden.loadBalancer.servers = [{ url = "http://rpi3.netbird.cloud:8000" }]
 networks:
   entrypoint_default:
     driver: overlay

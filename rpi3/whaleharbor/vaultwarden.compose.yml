@@ -1,0 +1,10 @@
+services:
+  vaultwarden:
+    image: vaultwarden/server:latest
+    restart: unless-stopped
+    environment:
+      DOMAIN: "https://vw.whaleharbor.net"
+    volumes:
+      - ./vaultwarden/data/:/data/
+    ports:
+      - 8000:8000

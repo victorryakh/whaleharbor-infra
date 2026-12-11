@@ -8,3 +8,5 @@ whaleharbor/.env
 whaleharbor/*.env
 whaleharbor/data
 whaleharbor/postgres-data
+victorryakh/litellm/*
+whaleharbor/superproductivity/*

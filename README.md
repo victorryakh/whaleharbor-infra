@@ -14,7 +14,7 @@
 6. **TLS — через Cloudflare DNS-01.** Один ACME-резолвер `myresolver`; SAN-лист покрывает все публичные домены.
 7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
 8. **Секреты — `.env.example` + локальный `.env`.** Реальные секреты никогда не коммитятся; заготовки лежат рядом в `*.env.example`. Вольюмы с данными (Postgres, SQLite, фото, конфиги) вынесены в `.gitignore`.
-9. **Развёртывание — `git pull` + `docker compose up -d` через GitHub Actions.** Каждый compose автономен и может быть поднят вручную; в обычном режиме доставка идёт через self-hosted runner на `g580` (см. «CI/CD»).
+9. **Развёртывание — вручную: `git pull` + `docker compose up -d` на каждом хосте.** Каждый compose автономен; автоматической доставки нет — CI/CD отложен в отдельную ветку (см. «Автоматическая доставка»).
 
 ## Структура репозитория
 
@@ -25,7 +25,9 @@
 ├── .gitignore               # глобальные исключения (.env и пр.)
 ├── common/                  # общие куски, переносимые на любой хост
 │   ├── netbird.compose.yml
-│   └── netbird-client.env.example
+│   ├── netbird-client.env.example
+│   ├── snowflake.compose.yml
+│   └── urnetwork.compose.yml
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
 │   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
 │   ├── whaleharbor/         # сайт, kuma, syncthing relay/discovery, rustdesk
@@ -36,7 +38,7 @@
 │   └── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
     ├── victorryakh/         # hermes, mcphub, searxng + valkey
-    └── whaleharbor/         # supersync (сервер синхронизации Super Productivity)
+    └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
 ```
 
 ## Сетевая схема
@@ -63,7 +65,7 @@
         │  immich, homebox │  │ hermes (public)   │
         │  qbittorrent,    │  │ mcphub, searxng,  │
         │  jellyfin,       │  │ valkey (LAN)      │
-        │  nextcloud       │  │ supersync (mesh)  │
+        │  nextcloud       │  │ WebDAV (LAN)      │
         └──────────────────┘  └───────────────────┘
 ```
 
@@ -78,6 +80,7 @@
 | lighthouse | whaleharbor | Uptime Kuma | public | `uptime.whaleharbor.net` |
 | lighthouse | whaleharbor | Syncthing relay + discovery | public | `syncthing.whaleharbor.net:22067/8443` |
 | lighthouse | whaleharbor | RustDesk hbbs + hbbr | public (host net) | `rustdesk.whaleharbor.net` |
+| lighthouse | whaleharbor | Yggdrasil-go (IPv6 overlay peer) | public (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
 | lighthouse | victorryakh | Caddy + `static/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |
@@ -91,9 +94,11 @@
 | rpi4 | victorryakh | Hermes (agent gateway) | public (через Traefik) | `hermes.whaleharbor.net` |
 | rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
-| rpi4 | whaleharbor | SuperSync (сервер синхронизации Super Productivity) + Postgres | mesh (netbird) | `rpi4.netbird.cloud:1900` |
+| common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
+| common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
+| rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
-Cross-host маршруты (`immich`, `homebox`, `hermes`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
+Cross-host маршруты (например, `immich`, `homebox`, `hermes`) описаны статически в `lighthouse/entrypoint/compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
 ## Домены и TLS
 
@@ -143,54 +148,11 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 (`-name compose.yml` — точное совпадение имени, поэтому include-модули `*.compose.yml` пропускаются.)
 
-### CI/CD
+### Автоматическая доставка
 
-Доставка на хосты идёт через GitHub Actions. Триггер — push в `main` (деплоит на все хосты) или `workflow_dispatch` (можно выбрать один хост). Workflow: `.github/workflows/deploy.yml`. По SSH заходит на `lighthouse`, `g580`, `rpi4` (через Netbird — `<host>.netbird.cloud`) и выполняет на каждом `git pull --ff-only` + пробежку `find … -name compose.yml | xargs docker compose up -d`.
+Автоматического деплоя на проде нет. GitHub Actions-воркфлоу, self-hosted runner и связанные с ними compose-файлы убраны из `main` и отложены в ветку [`feat/cicd-parked`](https://github.com/victorryakh/infra/tree/feat/cicd-parked) — вернуть их можно merge'ем этой ветки, когда доставка понадобится.
 
-**Раннер.** Self-hosted runner поднят на `g580` через `g580/whaleharbor/runner.compose.yml` (тенант `whaleharbor`, имя `net-whaleharbor-runner`). Имя в GitHub: `g580-ci`, метки `self-hosted,linux,docker`. Compose-файл раннера **не** попадает в авто-деплой (его имя `runner.compose.yml`, а `find` ищет точное `compose.yml`), поэтому раннер не перезапускает сам себя во время выполняемого job.
-
-**Секреты GitHub** (репозиторий `victorryakh/infra → Settings → Secrets and variables → Actions`):
-
-| Секрет | Назначение |
-|--------|-----------|
-| `CI_SSH_KEY` | Приватный ed25519 без passphrase. Публичный — в `~<DEPLOY_USER>/.ssh/authorized_keys` на всех хостах. |
-| `CI_SSH_USER` | Имя пользователя-деплойера (должно быть одинаковым на `lighthouse`, `g580`, `rpi4`). |
-| `CI_KNOWN_HOSTS` | Вывод `ssh-keyscan lighthouse.netbird.cloud g580.netbird.cloud rpi4.netbird.cloud`. |
-| `RUNNER_REPOSITORY` | `victorryakh/infra` (только для первичной регистрации раннера). |
-| `RUNNER_TOKEN` | Одноразовый токен из Settings → Actions → Runners. После регистрации можно удалить. |
-
-`CF_DNS_API_TOKEN`, `NB_SETUP_KEY`, БД-пароли и т. п. — **не** в GitHub, остаются в локальных `.env` на хостах.
-
-**Ручной деплой на один хост.** Actions → Deploy → Run workflow → `host: lighthouse|g580|rpi4|all` (по умолчанию `all`). Пропущенные хосты логируются как `[$host] skipped (dispatch=…)`.
-
-**Откат.** Через Git: `git revert <sha> && git push` — следующий push в `main` (или `workflow_dispatch`) заберёт откат на все машины. Если локальный клон на хосте расходится с `origin/main` и `git pull --ff-only` падает, починить вручную: `ssh DEPLOY_USER@<host> 'cd /opt/infra && git fetch && git reset --hard origin/main'`.
-
-**Известные компромиссы.** CI не валидирует YAML/`include:` до деплоя — ошибки всплывают на хосте. Compose-валидация доступна через pre-commit-хук (см. `.pre-commit-config.yaml` и `scripts/validate-compose.sh`). При выключенном `g580` CI недоступен (раннер там же).
-
-### SuperSync (`rpi4/whaleharbor`)
-
-Сервер синхронизации Super Productivity: готовый образ `ghcr.io/super-productivity/supersync` (linux/arm64 есть) + Postgres 16.
-
-**Публичного доступа нет** — сервер доступен только изнутри mesh-сети Netbird по адресу `http://rpi4.netbird.cloud:1900` (http, без TLS: Traefik терминирует TLS только для публичных доменов, а маршрут для SuperSync в него не заведён). Клиенту нужен подключённый Netbird.
-
-1. На хосте `rpi4`:
-   ```bash
-   cd /opt/infra/rpi4/whaleharbor
-   cp env.example .env && chmod 600 .env
-   # JWT_SECRET: openssl rand -base64 32   (минимум 32 символа, иначе сервер не стартует)
-   # POSTGRES_PASSWORD: openssl rand -hex 24
-   # SUPERSYNC_BIND_IP: IPv4-адрес rpi4 в NetBird, не LAN-адрес и не 0.0.0.0
-   $EDITOR .env
-   docker compose up -d
-   ```
-   Каталоги данных (`data/`, `postgres-data/`) Docker создаст сам; `postgres-data` принадлежит uid 70 и закрыт правами 0700, поэтому бэкап — через `sudo`.
-   Миграции БД выполняет сам контейнер при старте (`RUN_MIGRATIONS_ON_STARTUP=true`) — отдельного шага деплоя не нужно. При первом запуске в логах будут ошибки `P3018` от `CREATE INDEX CONCURRENTLY`: это штатная авто-восстановительная ветка мигратора, успех — `All migrations have been successfully applied`.
-2. SMTP в `.env` обязателен: регистрация, вход и восстановление идут по magic-link из письма. Вход по passkey в mesh-режиме недоступен — браузер требует secure context (https).
-3. В клиенте Super Productivity: Settings → Sync → SuperSync → server URL `http://rpi4.netbird.cloud:1900`.
-
-`TEST_MODE` из upstream E2E-compose не включается: он открывает неаутентифицированные `/api/test/*`, которые стирают всех пользователей и операции.
-
-Когда понадобится публичный доступ: завести DNS-запись на публичный IP `lighthouse`, добавить маршрут в `lighthouse/entrypoint/compose.yml → configs.traefik.content` (по образцу `hermes`), вернуть в `.env` `PUBLIC_URL=https://<домен>` и `NODE_ENV=production` в `supersync.compose.yml` (upstream в `production` требует https у `PUBLIC_URL` и SMTP; сейчас `NODE_ENV=staging` — это «не-production» без логирования каждого запроса Prisma, как в `development`).
+Пока ветка не слита, развёртывание выполняется вручную на каждом хосте (см. «Обновление вручную» и «Поднятие всего стека на хосте» выше).
 
 ## Как добавить новый сервис
 
@@ -236,5 +198,4 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 5. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
 6. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
 7. `g580/mediaserver/nextcloud` хранит данные в `./nextcloud-data` и `./nextcloud-db` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
-8. SuperSync живёт только в mesh-сети (адрес `http://rpi4.netbird.cloud:1900`, http без TLS), без публичного маршрута в Traefik. Upstream считает схему «за чужим reverse-proxy» непротестированной, а `NODE_ENV=production` требует https у `PUBLIC_URL` — поэтому сейчас `NODE_ENV=staging`. При появлении публичного доступа вернуть `production` + https.
-9. SuperSync в статусе beta, self-hosting поддерживается частично. Данные лежат в bind mount `rpi4/whaleharbor/postgres-data` (uid 70, права 0700) — бэкапа вне машины нет, копировать с `sudo`.
+8. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` на `v15-g5-irl` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.

@@ -1,0 +1,12 @@
+---
+services:
+  webdav:
+    image: ghcr.io/hacdias/webdav:v5.17.3
+    restart: unless-stopped
+    ports:
+      - "2345:2345"
+    volumes:
+      - ./superproductivity/webdav/config.yml:/config.yml:ro
+      - ./superproductivity/webdav/data:/data
+    command: ["-c", "/config.yml"]
+  
