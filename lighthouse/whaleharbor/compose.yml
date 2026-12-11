@@ -2,6 +2,9 @@
 include:
   - path:
     - ./website.compose.yml
+    - ./rustdesk.compose.yml
+    - ./syncthing.compose.yml
+    - ./yggdrasil.compose.yml
 networks:
   entrypoint_default:
     external: true

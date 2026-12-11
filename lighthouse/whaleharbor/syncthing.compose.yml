@@ -1,5 +1,4 @@
-name: net-whaleharbor-syncthing
-
+---
 services:
   strelaysrv:
     image: docker.io/syncthing/relaysrv:2.0.14
@@ -12,7 +11,7 @@ services:
       - "-ext-address=syncthing.whaleharbor.net:22067"
       - "-keys=/var/strelaysrv"
     volumes:
-      - ./strelaysrv:/var/strelaysrv
+      - ./syncthing/strelaysrv:/var/strelaysrv
   stdiscosrv:
     image: docker.io/syncthing/discosrv:2.0.14
     ports:
@@ -24,4 +23,4 @@ services:
       - "--cert=/var/stdiscosrv/cert.pem"
       - "--key=/var/stdiscosrv/key.pem"
     volumes:
-      - "./stdiscosrv:/var/stdiscosrv"
+      - "./syncthing/stdiscosrv:/var/stdiscosrv"

@@ -1,13 +1,10 @@
 ---
-name: net-whaleharbor-yggdrasil
-
 services:
   yggdrasil:
-    container_name: yggdrasil
     image: ghcr.io/yggdrasil-network/yggdrasil-go:v0.5.14
     volumes:
-      - ./entrypoint.sh:/entrypoint.sh:ro
-      - ./data:/var/lib/yggdrasil
+      - ./yggdrasil/entrypoint.sh:/entrypoint.sh:ro
+      - ./yggdrasil/data:/var/lib/yggdrasil
     entrypoint: ["/bin/sh", "/entrypoint.sh"]
     # host network intentional: yggdrasil manages a TUN device (ygg0) and
     # speaks IPv6 multicast on link-local scope for peer discovery — both

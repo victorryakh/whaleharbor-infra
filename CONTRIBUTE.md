@@ -10,18 +10,7 @@
 
 - **Хост = каталог верхнего уровня.** `lighthouse/`, `g580/`, `rpi4/` — корни соответствующих машин. Внутри — подкаталоги-тенанты.
 - **Тенант = владелец/проект.** `victorryakh` (личное), `whaleharbor` (общесетевое), `aiesecmoscow` (рабочее), `mediaserver` (домашний медиастек). Имя тенанта — префикс compose-проекта и метка в домене.
-- **Полный путь:** `<host>/<tenant>/<service>/` (для односервисного тенанта) или `<host>/<tenant>/` (для многосервисного тенанта с `compose.yml` в корне и `include:`-модулями рядом).
-
-### Многосервисный тенант: один стиль на тенант
-
-Используйте **один** из двух стилей; не смешивайте в одном тенанте:
-
-| Стиль | Когда | Пример |
-|-------|-------|--------|
-| **Root + `*.compose.yml`** | Модули лежат рядом с `compose.yml`, импортируются через `include: - path:` | `lighthouse/aiesecmoscow/` |
-| **Root + `<service>/compose.yml`** | У каждого сервиса свой подкаталог с собственным `compose.yml` | `lighthouse/whaleharbor/{kuma,syncthing,rustdesk}/` |
-
-> В `lighthouse/whaleharbor/` сейчас смешаны оба стиля (root `*.compose.yml` для kuma/website + subdir `compose.yml` для syncthing/rustdesk). Это **drift**, который план фиксирует как «допустимо в рамках исторического наследия»; новые модули приводятся к единому стилю при ближайшем изменении.
+- **Структура тенанта:** `compose.yml` лежит в корне `<host>/<tenant>/`. Определения сервисов можно вынести в `<service>.compose.yml` рядом с ним и подключить через `include:`. Данные, конфиги и скрипты сервисов можно хранить в подкаталогах. Примеры: `lighthouse/aiesecmoscow/` и `lighthouse/whaleharbor/`.
 
 ---
 
@@ -31,7 +20,6 @@
 |------|-----------|
 | `compose.yml` | Root-файл тенанта. Точное имя — иначе сплошной проход по хосту (`find … -name compose.yml`) его не подхватит. |
 | `<service>.compose.yml` | Модуль, подключаемый через `include:` из root. |
-| `<service>/compose.yml` | Альтернативный вариант — модуль в собственном подкаталоге. |
 | `env.example` | Bare-форма, единая на тенант. Используется в `common/`, `lighthouse/entrypoint/`, `g580/aiesecmoscow/immich/`. |
 | `<service>.env.example` | Допустимо только если в одном тенанте несколько сервисов с разными env-пространствами (например, `.planka.env` / `.docmost.env`). |
 | `<service>.env` | Реальный секретный файл. Не коммитится (см. `.gitignore`). |
@@ -44,6 +32,8 @@
 ## 3. Стиль YAML
 
 - **Отступ — 2 пробела.** 4 пробела и табы — запрещены.
+- **Начало файла — `---`.** Маркер YAML-документа должен стоять с первой строки.
+- **Без `container_name:` и `hostname:`** в compose-файлах.
 - **Без `version:`** в compose-файлах (поле устарело в Compose v2).
 - **`include:` — только новая форма:**
   ```yaml
@@ -202,8 +192,8 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 Перед коммитом запускается pre-commit-хук (см. `.pre-commit-config.yaml` в корне):
 
-- `docker compose config --quiet` для каждого `compose.yml` и `*.compose.yml`.
-- Хук требует Docker Engine + Compose v2 локально. Если их нет — установить или запустить вручную:
+- `check-compose-style` проверяет маркер `---` и запрещённые ключи в добавляемых в коммит `compose.yml` и `*.compose.yml`. Для проверки всех файлов: `pre-commit run check-compose-style --all-files`.
+- `validate-compose` запускает `docker compose config --quiet` для каждого `compose.yml` и `*.compose.yml`. Для него нужны Docker и Compose v2. Проверку можно запустить отдельно:
   ```bash
   find . \( -name 'compose.yml' -o -name '*.compose.yml' \) -not -path './.git/*' \
     -exec sh -c 'cd "$(dirname "$1")" && docker compose -f "$(basename "$1")" config --quiet' _ {} \;
@@ -218,4 +208,3 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 - **`hub.aiesecmoscow.ru`** отсутствует в SAN-листе Traefik — TODO, требует решения по DNS/Cloudflare-токенам (см. `README.md:190`).
 - **Inlined-секреты** в `nocodb.compose.yml`, `homebox/compose.yml`, `docmost.compose.yml`, `mediaserver/compose.yml` — отдельный план с ротацией значений.
 - **`g580/aiesecmoscow/immich/.env`** — коммит секрета; см. `README.md:188`.
-- **Стиль каталогов в `lighthouse/whaleharbor/`** — смешение root-modules и subdir-modules; допустимо в рамках исторического наследия.

@@ -148,6 +148,8 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 (`-name compose.yml` — точное совпадение имени, поэтому include-модули `*.compose.yml` пропускаются.)
 
+При первом обновлении `lighthouse/whaleharbor/` после переноса RustDesk, Syncthing и Yggdrasil остановите их старые standalone-проекты через `docker compose down` из прежних подкаталогов **до обновления checkout**. Затем поднимите тенант из `lighthouse/whaleharbor/`. Данные остаются в прежних подкаталогах.
+
 ### Автоматическая доставка
 
 Автоматического деплоя на проде нет. GitHub Actions-воркфлоу, self-hosted runner и связанные с ними compose-файлы убраны из `main` и отложены в ветку [`feat/cicd-parked`](https://github.com/victorryakh/infra/tree/feat/cicd-parked) — вернуть их можно merge'ем этой ветки, когда доставка понадобится.
@@ -156,8 +158,8 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 ## Как добавить новый сервис
 
-1. Выбрать хост и тенант. Если подходящего каталога нет — создать `<host>/<tenant>/<service>/`.
-2. Положить туда `compose.yml` (для больших стеков — несколько файлов, склеенных `include:` в корне тенанта).
+1. Выбрать хост и тенант. Если подходящего каталога нет — создать `<host>/<tenant>/`.
+2. Добавить сервис в `compose.yml` тенанта или вынести его в соседний `<service>.compose.yml` и подключить через `include:`.
 3. **Секреты.** Если есть — добавить `env.example` со всеми ключами; реальный `.env` создаётся локально. Вольюмы с данными зафиксировать в `<host>/.gitignore` (или в локальном подкаталоге, если тенант уже игнорируется).
 4. **Если сервис должен быть виден снаружи и живёт на `lighthouse`:**
    - навесить labels:
