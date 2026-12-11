@@ -13,7 +13,7 @@
 5. **Traefik — единственный публичный вход.** Один обратный прокси на `lighthouse` обслуживает всю внешнюю HTTPS-зону. Сервисы либо сами ставят Traefik-лейблы, либо описаны статически в динамической конфигурации Traefik для cross-host маршрутов.
 6. **TLS — через Cloudflare DNS-01.** Один ACME-резолвер `myresolver`; SAN-лист покрывает все публичные домены.
 7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
-8. **Секреты — `.env.example` + локальный `.env`.** Реальные секреты никогда не коммитятся; заготовки лежат рядом в `*.env.example`. Вольюмы с данными (Postgres, SQLite, фото, конфиги) вынесены в `.gitignore`.
+8. **Секреты — `*.env.example` + локальный `*.env`.** Оба файла лежат в каталоге сервиса. В Git добавляются только шаблоны; вольюмы с данными исключены через `.gitignore`.
 9. **Развёртывание — вручную: `git pull` + `docker compose up -d` на каждом хосте.** Каждый compose автономен; автоматической доставки нет — CI/CD отложен в отдельную ветку (см. «Автоматическая доставка»).
 
 ## Структура репозитория
@@ -25,7 +25,7 @@
 ├── .gitignore               # глобальные исключения (.env и пр.)
 ├── common/                  # общие куски, переносимые на любой хост
 │   ├── netbird.compose.yml
-│   ├── netbird-client.env.example
+│   ├── netbird-client/netbird-client.env.example
 │   ├── snowflake.compose.yml
 │   └── urnetwork.compose.yml
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
@@ -109,7 +109,7 @@ Cross-host маршруты (например, `immich`, `homebox`, `hermes`) о
 | `victorryakh.name` и `*.victorryakh.name` | Личный домен автора. |
 | `hub.aiesecmoscow.ru` | Сторонний домен для hub-redirect (см. «Известные ограничения»). |
 
-Traefik слушает entrypoint `web` (`:80`, 301-редирект на `websecure`) и `websecure` (`:443`, TLS). DNS-зоны и ACME DNS-01 обслуживаются Cloudflare — токен `CF_DNS_API_TOKEN` берётся из `lighthouse/entrypoint/.env`.
+Traefik слушает entrypoint `web` (`:80`, 301-редирект на `websecure`) и `websecure` (`:443`, TLS). DNS-зоны и ACME DNS-01 обслуживаются Cloudflare — токен `CF_DNS_API_TOKEN` берётся из `lighthouse/entrypoint/entrypoint.env`.
 
 ## Развёртывание
 
@@ -122,12 +122,24 @@ sudo mkdir -p /opt/infra
 sudo chown -R "$USER":"$USER" /opt/infra
 git clone git@github.com:victorryakh/infra.git /opt/infra
 cd /opt/infra/<host>/<tenant>
-cp .env.example .env           # если есть
-$EDITOR .env                  # вписать реальные секреты
+# Для каждого нужного сервиса скопировать его *.env.example в *.env
+# в том же каталоге и заполнить значения.
 docker compose up -d
 ```
 
 ### Обновление вручную
+
+При первом обновлении после переноса env-файлов переименуйте существующие файлы на хосте до запуска Compose. Сохраните их значения.
+
+| Каталог | Было | Стало |
+| --- | --- | --- |
+| `common/` | `.netbird-client.env` | `netbird-client/netbird-client.env` |
+| `g580/aiesecmoscow/` | `immich/.env` | `immich/immich.env` |
+| `g580/victorryakh/` | `firefly/app.env`, `firefly/db.env` | `firefly/firefly-app.env`, `firefly/firefly-db.env` |
+| `g580/whaleharbor/` | `grafana/.env` | `grafana/grafana.env` |
+| `lighthouse/aiesecmoscow/` | `.docmost.env`, `.planka.env` | `docmost/docmost.env`, `planka/planka.env` |
+| `lighthouse/entrypoint/` | `.env` | `entrypoint.env` |
+| `rpi4/victorryakh/` | `hermes/.env`, `litellm/.env` | `hermes/hermes.env`, `litellm/litellm.env` |
 
 ```bash
 cd /opt/infra && git pull
@@ -150,7 +162,7 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 При первом обновлении `lighthouse/whaleharbor/` после переноса RustDesk, Syncthing и Yggdrasil остановите их старые standalone-проекты через `docker compose down` из прежних подкаталогов **до обновления checkout**. Затем поднимите тенант из `lighthouse/whaleharbor/`. Данные остаются в прежних подкаталогах.
 
-Для `g580/aiesecmoscow/` порядок тот же: перед обновлением остановите старые проекты из `homebox/` и `immich/`, затем поднимите тенант из `g580/aiesecmoscow/`. Данные и `immich/.env` остаются на прежних местах; при новой установке используйте `immich/env.example` как шаблон.
+Для `g580/aiesecmoscow/` порядок тот же: перед обновлением остановите старые проекты из `homebox/` и `immich/`, затем поднимите тенант из `g580/aiesecmoscow/`. Данные остаются на прежних местах; при новой установке используйте `immich/immich.env.example` как шаблон.
 
 ### Автоматическая доставка
 
@@ -162,7 +174,7 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 1. Выбрать хост и тенант. Если подходящего каталога нет — создать `<host>/<tenant>/`.
 2. Добавить сервис в `compose.yml` тенанта или вынести его в соседний `<service>.compose.yml` и подключить через `include:`.
-3. **Секреты.** Если есть — добавить `env.example` со всеми ключами; реальный `.env` создаётся локально. Вольюмы с данными зафиксировать в `<host>/.gitignore` (или в локальном подкаталоге, если тенант уже игнорируется).
+3. **Секреты.** Добавить `<service>/<name>.env.example` со всеми нужными ключами. Реальный `<service>/<name>.env` создаётся локально. Пути вольюмов с данными внести в `<host>/.gitignore` или локальный `.gitignore`.
 4. **Если сервис должен быть виден снаружи и живёт на `lighthouse`:**
    - навесить labels:
      ```
@@ -187,19 +199,18 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 ## Секреты и данные
 
-- Шаблон: `*.env.example` рядом с compose-файлом. Содержит все ключи с пустыми значениями.
-- Реальный: `*.env` локально, не коммитится (глобально и тенант-локально в `.gitignore`).
+- Шаблон `*.env.example` хранится в каталоге сервиса. Секретные значения оставляются пустыми.
+- Рабочий `*.env` хранится там же и исключён корневым `.gitignore`.
 - `mcp_settings.json` для MCPHub идёт по той же схеме: `mcp_settings.json.example` в репозитории, `mcp_settings.json` локально.
 - Вольюмы с данными (Postgres, SQLite, фото, конфиги) — в `.gitignore` соответствующего хоста/тенанта.
 - ACME-сертификаты Traefik лежат в `lighthouse/entrypoint/acme/` (исключено).
 
 ## Известные ограничения и TODO
 
-1. `g580/aiesecmoscow/immich/.env` всё ещё в репозитории и не покрыт `g580/.gitignore`. Стоит добавить в `.gitignore` и при необходимости удалить из истории.
-2. `nocodb.compose.yml` и `homebox.compose.yml` содержат inlined-секреты (`NC_ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `HBOX_AUTH_API_KEY_PEPPER`). Желательно вынести в `.env` по аналогии с planka/docmost.
-3. `hub-redirect.compose.yml` обслуживает `hub.aiesecmoscow.ru`, которого нет в SAN-листе Traefik. Либо добавить домен в DNS-зону и SAN, либо задокументировать ограничение.
-4. Traefik dashboard слушает `127.0.0.1:8080` с `--api.insecure=true` — доступен только на loopback `lighthouse`. Снаружи не открыт.
-5. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
-6. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
-7. `g580/mediaserver/nextcloud` хранит данные в `./nextcloud-data` и `./nextcloud-db` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
-8. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` на `v15-g5-irl` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.
+1. `nocodb.compose.yml` и `homebox.compose.yml` содержат inlined-секреты (`NC_ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `HBOX_AUTH_API_KEY_PEPPER`). Желательно вынести в env-файлы по аналогии с Planka и Docmost.
+2. `hub-redirect.compose.yml` обслуживает `hub.aiesecmoscow.ru`, которого нет в SAN-листе Traefik. Либо добавить домен в DNS-зону и SAN, либо задокументировать ограничение.
+3. Traefik dashboard слушает `127.0.0.1:8080` с `--api.insecure=true` — доступен только на loopback `lighthouse`. Снаружи не открыт.
+4. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
+5. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
+6. `g580/mediaserver/nextcloud` хранит данные в `./nextcloud-data` и `./nextcloud-db` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
+7. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` на `v15-g5-irl` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.

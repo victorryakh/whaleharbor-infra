@@ -12,7 +12,7 @@ services:
         condition: service_healthy
       docmost-redis:
         condition: service_started
-    env_file: ".docmost.env"
+    env_file: ./docmost/docmost.env
 
     restart: unless-stopped
     volumes:

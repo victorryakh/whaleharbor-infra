@@ -10,9 +10,7 @@ services:
       - /dev/net/tun
     # host network intentional: Netbird client requires kernel TUN device and direct route manipulation on host
     network_mode: host
-    env_file: ".netbird-client.env"
-    environment:
-      - NB_SETUP_KEY=${NB_SETUP_KEY}
+    env_file: ./netbird-client/netbird-client.env
     volumes:
       - ./netbird-client:/var/lib/netbird
     image: docker.io/netbirdio/netbird:latest

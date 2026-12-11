@@ -4,11 +4,9 @@ services:
     ports:
       - "4000:4000"
     environment:
-      # LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set it in .env - see the header of this file}
-      # LITELLM_SALT_KEY: ${LITELLM_SALT_KEY:?set it in .env - see the header of this file}
       DATABASE_URL: postgresql://litellm:xxx@litellm-db:5432/litellm
       STORE_MODEL_IN_DB: "True"
-    env_file: "./litellm/.env"
+    env_file: ./litellm/litellm.env
     depends_on:
       litellm-db:
         condition: service_healthy

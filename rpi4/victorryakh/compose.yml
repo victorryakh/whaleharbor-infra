@@ -26,7 +26,7 @@ services:
       - "9119:9119"   # dashboard (only reached when HERMES_DASHBOARD=1)
     volumes:
       - ./hermes/data:/opt/data
-      - ./hermes/.env:/opt/data/.env
+      - ./hermes/hermes.env:/opt/data/.env
       - ./hermes/entrypoint.sh:/opt/entrypoint.sh:ro
       - /opt/infra:/opt/deployment:ro
     # entrypoint: ['sh', '/opt/entrypoint.sh']

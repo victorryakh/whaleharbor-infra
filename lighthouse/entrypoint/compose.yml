@@ -30,8 +30,7 @@ services:
       - "--certificatesresolvers.myresolver.acme.email=contact@victorryakh.name"
       - "--certificatesresolvers.myresolver.acme.storage=/acme/acme.json"
       - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
-    environment:
-      - CF_DNS_API_TOKEN=${CF_DNS_API_TOKEN}
+    env_file: ./entrypoint.env
     ports:
       - "80:80"
       - "443:443"

@@ -1,5 +1,12 @@
-common/sing-box
-g580/whaleharbor/runner/.env
+.env
+*.env
+!*.env.example
+
+common/sing-box/
+common/netbird-client/*
+!common/netbird-client/*.env.example
+common/ollama/
+common/ooniprobe/
 g580/whaleharbor/runner/data
 /.kilo
 common/urnetwork

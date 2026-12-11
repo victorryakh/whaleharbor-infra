@@ -11,7 +11,7 @@ services:
       - ./planka/app-data:/app/data
     ports:
       - 3000:1337
-    env_file: ".planka.env"
+    env_file: ./planka/planka.env
     depends_on:
       planka-db:
         condition: service_healthy

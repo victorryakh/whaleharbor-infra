@@ -20,12 +20,8 @@
 |------|-----------|
 | `compose.yml` | Root-файл тенанта. Точное имя — иначе сплошной проход по хосту (`find … -name compose.yml`) его не подхватит. |
 | `<service>.compose.yml` | Модуль, подключаемый через `include:` из root. |
-| `env.example` | Bare-форма, единая на тенант. Используется в `common/`, `lighthouse/entrypoint/`, `g580/aiesecmoscow/immich/`. |
-| `<service>.env.example` | Допустимо только если в одном тенанте несколько сервисов с разными env-пространствами (например, `.planka.env` / `.docmost.env`). |
-| `<service>.env` | Реальный секретный файл. Не коммитится (см. `.gitignore`). |
-| `env.example` + `.env` (dotfile-style) | Тоже допустимо (как в `lighthouse/aiesecmoscow/.planka.env` / `.docmost.env`). Главное — не смешивать bare и dotfile для одного сервиса. |
-
-> Если переименовываете `*.env.example` ↔ `env.example`, проверьте `git grep` на старые ссылки в `compose.yml`:
+| `<service>/<name>.env` | Локальный файл переменных. `<name>` — имя сервиса или проекта. Не коммитится. |
+| `<service>/<name>.env.example` | Шаблон с теми же ключами, без секретных значений. Коммитится. |
 
 ---
 
@@ -42,7 +38,7 @@
       - ./mod1.compose.yml
       - ./mod2.compose.yml
   ```
-  Если модулю нужна собственная база для относительных путей и `.env`, укажите `project_directory` в его записи `include:` (пример: `g580/aiesecmoscow/compose.yml`).
+  Если модулю нужна собственная база для относительных путей, укажите `project_directory`. Для переменных подстановки `${...}` из файла укажите `env_file` в записи `include:` (пример: `g580/aiesecmoscow/compose.yml`).
 - **Trailing spaces** в YAML-строках запрещены (проверять `grep -n ' $' файл`).
 
 ---
@@ -165,17 +161,10 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ## 6. Секреты и `.gitignore`
 
-- Шаблон: `*.env.example` рядом с compose-файлом; реальный `*.env` — локально, не коммитится.
-- Вольюмы с данными (Postgres, SQLite, фото, конфиги) — в `.gitignore` соответствующего хоста/тенанта.
+- Храните оба файла в каталоге сервиса. Например, в `planka.compose.yml` укажите `env_file: ./planka/planka.env`, а в Git добавьте `planka/planka.env.example`. При развёртывании скопируйте шаблон в том же каталоге, убрав суффикс `.example`, и заполните значения.
+- Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории. При переименовании проверьте ссылки в Compose, скриптах и документации через `git grep`.
+- В `.gitignore` хоста или тенанта исключайте конкретные пути bind mount с локальными данными и конфигами, например `planka/db-data/`. Каталог самого сервиса должен оставаться доступен Git, чтобы отслеживать `*.env.example`.
 - ACME-сертификаты Traefik — в `lighthouse/entrypoint/acme/` (исключено).
-- Шаблон `.gitignore` для нового тенанта:
-  ```gitignore
-  .env
-  *.env
-  !*.env.example
-  data/
-  !data/.gitkeep
-  ```
 
 ---
 
@@ -207,4 +196,3 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 - **`hub.aiesecmoscow.ru`** отсутствует в SAN-листе Traefik — TODO, требует решения по DNS/Cloudflare-токенам (см. `README.md:190`).
 - **Inlined-секреты** в `nocodb.compose.yml`, `homebox/compose.yml`, `docmost.compose.yml`, `mediaserver/compose.yml` — отдельный план с ротацией значений.
-- **`g580/aiesecmoscow/immich/.env`** — коммит секрета; см. `README.md:188`.

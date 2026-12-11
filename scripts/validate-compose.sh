@@ -15,7 +15,7 @@ fi
 
 fail=0
 while IFS= read -r -d '' file; do
-    # The tenant root validates Immich with its original project directory and .env.
+    # The tenant root validates Immich with its project directory and immich.env.
     if [[ "$file" == ./g580/aiesecmoscow/immich.compose.yml ]]; then
         continue
     fi

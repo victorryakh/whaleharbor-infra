@@ -3,3 +3,4 @@ include:
   - path: ./homebox.compose.yml
   - path: ./immich.compose.yml
     project_directory: ./immich
+    env_file: ./immich/immich.env

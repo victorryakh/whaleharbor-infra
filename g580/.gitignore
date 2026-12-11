@@ -10,7 +10,7 @@ mediaserver/media
 mediaserver/nextcloud-data
 mediaserver/nextcloud-db
 mediaserver/qbittorrent-data
-whaleharbor/grafana/.env
 whaleharbor/grafana/data
 whaleharbor/prometheus/data
-victorryakh/firefly/*
+victorryakh/firefly/db/
+victorryakh/firefly/upload/

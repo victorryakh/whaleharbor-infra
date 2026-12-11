@@ -1,12 +1,9 @@
-victorryakh/hermes/.env
 victorryakh/hermes/data
 victorryakh/ollama/
 !victorryakh/searxng/core-config/settings.yml
 victorryakh/searxng/
 victorryakh/mcphub/mcp_settings.json
-whaleharbor/.env
-whaleharbor/*.env
 whaleharbor/data
 whaleharbor/postgres-data
-victorryakh/litellm/*
+victorryakh/litellm/postgres/
 whaleharbor/superproductivity/*
