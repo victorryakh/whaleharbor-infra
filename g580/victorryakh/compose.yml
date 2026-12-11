@@ -1,0 +1,4 @@
+---
+include:
+  - path:
+    - ./firefly.compose.yml

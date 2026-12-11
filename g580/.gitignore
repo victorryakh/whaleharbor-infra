@@ -13,3 +13,4 @@ mediaserver/qbittorrent-data
 whaleharbor/grafana/.env
 whaleharbor/grafana/data
 whaleharbor/prometheus/data
+victorryakh/firefly/*
