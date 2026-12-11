@@ -1,7 +1,7 @@
 ---
 services:
   ooniprobe:
-    image: aaimio/ooniprobe:latest
+    image: aaimio/ooniprobe@sha256:32ee8c4236072a79f9dd109c455880d69b7082a9b6e81cb30c84d05d202c6dab
     volumes:
       - ./ooniprobe/ooniprobe:/config
     environment:
