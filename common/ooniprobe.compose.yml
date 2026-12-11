@@ -1,0 +1,14 @@
+---
+name: net-whaleharbor-ooniprobe
+services:
+  ooniprobe:
+    image: aaimio/ooniprobe:latest
+    volumes:
+      - ./ooniprobe:/config
+    environment:
+      informed_consent: true
+      upload_results: true
+      websites_max_runtime: 0
+      websites_enabled_category_codes: null
+      sleep: true
+    restart: unless-stopped

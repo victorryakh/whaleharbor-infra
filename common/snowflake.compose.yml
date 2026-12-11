@@ -1,0 +1,37 @@
+---
+# Snowflake proxy — Tor anti-censorship pluggable transport.
+#
+# Отдельный compose-проект: имя задано явно, иначе файл подхватил бы проект
+# `common` (node_exporter, sing-box) и `up -d --remove-orphans` снёс бы его.
+name: net-whaleharbor-snowflake
+#
+# Upstream compose: https://gitlab.torproject.org/tpo/anti-censorship/docker-snowflake-proxy/-/raw/main/docker-compose.yml
+# Upstream repo is archived (functionality moved into the snowflake main repo), but
+# the image is still published on Docker Hub with the same version numbers; the
+# newer registry is containers.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake.
+services:
+  snowflake-proxy:
+    image: docker.io/thetorproject/snowflake-proxy:v2.15.4
+    # host network intentional: proxy advertises real host addresses in its WebRTC ICE host candidates; behind a bridge network clients could not connect to it
+    network_mode: host
+    restart: unless-stopped
+    # Prometheus-метрики прокси. Эндпоинт — именно /internal/metrics
+    # (на /metrics отдаётся 404), слушаем 0.0.0.0, чтобы Prometheus на g580
+    # забирал их по mesh-сети: v15-g5-irl.netbird.cloud:9999.
+    # Наружу отдаются только счётчики (объём трафика, таймауты) — адреса
+    # клиентов в метриках не публикуются.
+    command:
+      - "-metrics"
+      - "-metrics-address"
+      - "0.0.0.0"
+      - "-metrics-port"
+      - "9999"
+      # Раскомментировать, чтобы NAT type стал unrestricted (сейчас strict из-за
+      # CGNAT) — тогда к прокси смогут подключаться клиенты с более строгим NAT.
+      # - "-ephemeral-ports-range"
+      # - "30000:60000"
+    # Интересные метрики: tor_snowflake_proxy_traffic_inbound_bytes_total,
+    # tor_snowflake_proxy_traffic_outbound_bytes_total,
+    # tor_snowflake_proxy_connection_timeouts_total
+    # For a full list of Snowflake Proxy CLI parameters see
+    # https://gitlab.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake/-/tree/main/proxy?ref_type=heads#running-a-standalone-snowflake-proxy
