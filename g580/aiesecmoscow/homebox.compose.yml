@@ -12,6 +12,6 @@ services:
       # Use a strong random string for the pepper in production, it will be used to hash API keys and make them more secure
       - HBOX_AUTH_API_KEY_PEPPER=xxx
     volumes:
-      - ./homebox:/data
+      - ./homebox/homebox:/data
     ports:
       - 3100:7745

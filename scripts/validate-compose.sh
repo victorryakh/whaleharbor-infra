@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Validate every compose.yml / *.compose.yml in the repo via `docker compose config --quiet`.
+# Validate Compose projects and standalone modules via `docker compose config --quiet`.
 # Used by pre-commit hook and can be invoked manually.
 set -euo pipefail
 
@@ -15,6 +15,10 @@ fi
 
 fail=0
 while IFS= read -r -d '' file; do
+    # The tenant root validates Immich with its original project directory and .env.
+    if [[ "$file" == ./g580/aiesecmoscow/immich.compose.yml ]]; then
+        continue
+    fi
     dir=$(dirname "$file")
     name=$(basename "$file")
     if ! (cd "$dir" && docker compose -f "$name" config --quiet); then

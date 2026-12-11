@@ -42,6 +42,7 @@
       - ./mod1.compose.yml
       - ./mod2.compose.yml
   ```
+  Если модулю нужна собственная база для относительных путей и `.env`, укажите `project_directory` в его записи `include:` (пример: `g580/aiesecmoscow/compose.yml`).
 - **Trailing spaces** в YAML-строках запрещены (проверять `grep -n ' $' файл`).
 
 ---
@@ -193,10 +194,9 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 Перед коммитом запускается pre-commit-хук (см. `.pre-commit-config.yaml` в корне):
 
 - `check-compose-style` проверяет маркер `---` и запрещённые ключи в добавляемых в коммит `compose.yml` и `*.compose.yml`. Для проверки всех файлов: `pre-commit run check-compose-style --all-files`.
-- `validate-compose` запускает `docker compose config --quiet` для каждого `compose.yml` и `*.compose.yml`. Для него нужны Docker и Compose v2. Проверку можно запустить отдельно:
+- `validate-compose` запускает `docker compose config --quiet` для корневых файлов и автономных модулей. Immich проверяется через корневой файл тенанта, который задаёт его `project_directory`. Для проверки нужны Docker и Compose v2:
   ```bash
-  find . \( -name 'compose.yml' -o -name '*.compose.yml' \) -not -path './.git/*' \
-    -exec sh -c 'cd "$(dirname "$1")" && docker compose -f "$(basename "$1")" config --quiet' _ {} \;
+  ./scripts/validate-compose.sh
   ```
 
 Коммит невозможен, если хотя бы один файл невалиден — это автоматически закрывает класс ошибок «не выровнены отступы», «битая ссылка в `include:`», «отсутствует том».

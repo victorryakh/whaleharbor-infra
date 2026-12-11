@@ -150,6 +150,8 @@ find "$(hostname -s)" -type f -name compose.yml -print0 \
 
 При первом обновлении `lighthouse/whaleharbor/` после переноса RustDesk, Syncthing и Yggdrasil остановите их старые standalone-проекты через `docker compose down` из прежних подкаталогов **до обновления checkout**. Затем поднимите тенант из `lighthouse/whaleharbor/`. Данные остаются в прежних подкаталогах.
 
+Для `g580/aiesecmoscow/` порядок тот же: перед обновлением остановите старые проекты из `homebox/` и `immich/`, затем поднимите тенант из `g580/aiesecmoscow/`. Данные и `immich/.env` остаются на прежних местах; при новой установке используйте `immich/env.example` как шаблон.
+
 ### Автоматическая доставка
 
 Автоматического деплоя на проде нет. GitHub Actions-воркфлоу, self-hosted runner и связанные с ними compose-файлы убраны из `main` и отложены в ветку [`feat/cicd-parked`](https://github.com/victorryakh/infra/tree/feat/cicd-parked) — вернуть их можно merge'ем этой ветки, когда доставка понадобится.
