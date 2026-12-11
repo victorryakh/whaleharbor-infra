@@ -12,7 +12,7 @@
 4. **Compose по модулям.** Сервисы описываются в `<project>.compose.yml`. Корневой `compose.yml` тенанта подключает все модули через `include:` и не содержит `services:`.
 5. **Traefik — единственный публичный вход.** Один обратный прокси на `lighthouse` обслуживает всю внешнюю HTTPS-зону. Сервисы либо сами ставят Traefik-лейблы, либо описаны статически в динамической конфигурации Traefik для cross-host маршрутов.
 6. **TLS — через Cloudflare DNS-01.** Один ACME-резолвер `myresolver`; SAN-лист покрывает все публичные домены.
-7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi3.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
+7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi3-22-137.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
 8. **Секреты — `*.env.example` + локальный `*.env`.** Оба файла лежат в каталоге проекта. В Git добавляются шаблоны; вольюмы с локальными данными исключены через `.gitignore`.
 9. **Развёртывание — вручную: `git pull` + `docker compose up -d` на каждом хосте.** Каждый compose автономен; автоматической доставки нет — CI/CD отложен в отдельную ветку (см. «Автоматическая доставка»).
 
@@ -30,12 +30,14 @@
 │   └── urnetwork.compose.yml
 ├── lighthouse/              # VPS в облаке — публичный вход (Traefik) + статические стеки
 │   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
-│   ├── whaleharbor/         # сайт, kuma, syncthing relay/discovery, rustdesk
+│   ├── whaleharbor/         # сайт, syncthing relay/discovery, rustdesk, yggdrasil
 │   ├── victorryakh/         # личная страница victorryakh.name
 │   └── aiesecmoscow/        # planka, docmost, nocodb, hub-redirect
 ├── g580/                    # домашний «metal»-хост — тяжёлые/ёмкие сервисы
 │   ├── aiesecmoscow/        # immich, homebox
-│   └── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
+│   ├── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
+│   ├── victorryakh/         # firefly (не развёрнут)
+│   └── whaleharbor/         # uptime-kuma, prometheus, grafana
 ├── rpi3/
 │   └── whaleharbor/         # Vaultwarden, ngIRCd
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
@@ -45,7 +47,7 @@
 
 ## Сетевая схема
 
-Все хосты подключены к Netbird mesh-сети и доступны друг другу по именам `<host>.netbird.cloud`. `lighthouse` дополнительно имеет публичный IP, на котором слушает Traefik. Весь входящий HTTPS проходит через `lighthouse:443` → Traefik → контейнеры на любом из хостов.
+Все хосты подключены к Netbird mesh-сети и доступны друг другу по именам Netbird. `lighthouse` дополнительно имеет публичный IP, на котором слушает Traefik. Весь входящий HTTPS проходит через `lighthouse:443` → Traefik → контейнеры на любом из хостов.
 
 ```
                      Internet
@@ -79,10 +81,9 @@
 |------|--------|--------|--------|---------------|
 | lighthouse | entrypoint | Traefik v3.3 + ACME/Cloudflare | public | — |
 | lighthouse | whaleharbor | Caddy + `website/caddy/index.html` | public | `whaleharbor.net` |
-| lighthouse | whaleharbor | Uptime Kuma | public | `uptime.whaleharbor.net` |
-| lighthouse | whaleharbor | Syncthing relay + discovery | public | `syncthing.whaleharbor.net:22067/8443` |
-| lighthouse | whaleharbor | RustDesk hbbs + hbbr | public (host net) | `rustdesk.whaleharbor.net` |
-| lighthouse | whaleharbor | Yggdrasil-go (IPv6 overlay peer) | public (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
+| lighthouse | whaleharbor | Syncthing relay + discovery (остановлены) | public при запуске | `syncthing.whaleharbor.net:22067/8443` |
+| lighthouse | whaleharbor | RustDesk hbbs + hbbr (остановлены) | public при запуске (host net) | `rustdesk.whaleharbor.net` |
+| lighthouse | whaleharbor | Yggdrasil-go (остановлен) | public при запуске (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
 | lighthouse | victorryakh | Caddy + `personal-site/caddy/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |
@@ -90,6 +91,9 @@
 | lighthouse | aiesecmoscow | hub-redirect (nginx) | public | `hub.aiesecmoscow.ru` |
 | g580 | aiesecmoscow | Immich (server, ML, Redis, Postgres) | public (через Traefik) | `gallery.whaleharbor.net` |
 | g580 | aiesecmoscow | Homebox | public (через Traefik) | `inventory.aiesecmoscow.whaleharbor.net` |
+| g580 | whaleharbor | Uptime Kuma | public (через Traefik) | `uptime.whaleharbor.net` |
+| g580 | whaleharbor | Grafana | public (через Traefik) | `monitor.whaleharbor.net` |
+| g580 | whaleharbor | Prometheus | LAN | `:9090` |
 | g580 | mediaserver | qBittorrent | LAN | `:8080` |
 | g580 | mediaserver | Jellyfin | LAN (host net) | `:8096` |
 | g580 | mediaserver | Nextcloud + Postgres | LAN | `:8081` / `:5433` |
@@ -103,7 +107,7 @@
 | common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
-Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
+Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`, `kuma`, `grafana`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
 ## Домены и TLS
 
@@ -134,7 +138,7 @@ docker compose up -d
 
 ### Обновление вручную
 
-При первом обновлении на модульную структуру сначала выполните [перенос данных и env](#первый-переход-на-модульную-структуру). После этого обычное обновление:
+При первом обновлении на модульную структуру сначала выполните [перенос данных и env](#первый-переход-на-модульную-структуру). При обычном обновлении указывайте имена сервисов, если часть модулей должна остаться выключенной:
 
 ```bash
 cd /opt/infra && git pull
@@ -169,6 +173,26 @@ docker compose up -d
 
 Если хост ещё на версии до переименования env, используйте его фактические рабочие файлы: `immich/.env` → `immich/immich.env`, `grafana/.env` → `grafana/grafana.env`, `.docmost.env` → `docmost/docmost.env`, `.planka.env` → `planka/planka.env`, `.env` в `lighthouse/entrypoint/` → `traefik/traefik.env`, `hermes/.env` → `hermes/hermes.env`, `litellm/.env` → `litellm/litellm.env`.
 
+#### `g580`: перенос выполнен 2026-12-11
+
+`/opt/infra` обновлён с `72eadd2` до `1a0fd67` через Git bundle. Immich и Homebox переведены из отдельных проектов в `g580/aiesecmoscow`; `mediaserver` и `whaleharbor` сохранили имена проектов. Все 12 контейнеров этих трёх тенантов работают из корневых `compose.yml` на прежних образах. Firefly не развёрнут, рабочих env на хосте нет: обновляйте три работающих тенанта по отдельности.
+
+Homebox использует заполненную базу `/opt/infra/g580/aiesecmoscow/homebox/homebox/` с 5 пользователями, 4 группами и 162 вложениями. Пустая база из `/opt/whaleharbor` сохранена отдельно. Фото Immich остались на `/mnt/sdc3/aiesecmoscow/photos`, общий каталог `mediaserver/media/` остался на месте. Данные Valkey для Immich перенесены в новый том.
+
+После запуска сверены строки в проверенных таблицах Postgres Immich и Nextcloud. Проверены HTTP на локальных портах, HTTPS Immich, Homebox, Uptime Kuma и Grafana, а также чтение исторических метрик Prometheus. На `g580` архивы данных, `data/SHA256SUMS`, прежние env и конфигурации для отката лежат в `~/infra-backups/g580-compose-20261211T025142Z.e4J0qP/`.
+
+#### `lighthouse`: перенос выполнен 2026-12-11
+
+`/opt/infra` обновлён с `56920f5` до `1a0fd67` через Git bundle. Traefik, оба сайта Caddy и стек AIESEC Moscow работают с новыми путями. Traefik использует прежнюю bridge-сеть `entrypoint_default` и направляет запросы к Vaultwarden на `rpi3-22-137.netbird.cloud:8000`.
+
+У Docmost, NocoDB и Planka количество строк совпало во всех проверенных таблицах Postgres. Planka сохранила четыре тома вложений и ресурсов. Проверены Redis, оба сайта и изображения Whaleharbor, HTTPS-ответы приложений AIESEC Moscow и `/alive` Vaultwarden. У `hub.aiesecmoscow.ru` сертификат был просрочен до переноса; редирект отвечает HTTP 301. Маршруты к `g580` возвращали HTTP 502 до и после переключения, когда порты на `g580` были недоступны.
+
+RustDesk, Syncthing и Yggdrasil оставлены выключенными. При обновлении `lighthouse/whaleharbor` запускайте `docker compose up -d caddy`. На `lighthouse` не используйте `--remove-orphans`: в проектах остаются `ntfy` и `authelia`, которых нет в новых модулях. `ntfy` продолжает обслуживать `push.whaleharbor.net`; Authelia уже перезапускалась с ошибкой до переноса.
+
+Snowflake переведён из `common` в проект `net-whaleharbor-snowflake` с прежним образом `v2.15.4`. Старый контейнер остановлен. Метрики проверены на `http://lighthouse.netbird.cloud:9999/internal/metrics`.
+
+Архивы данных, контрольные суммы и Compose-конфигурации для отката лежат на `lighthouse` в `~/infra-backups/lighthouse-modular-20261211T025248Z.FLprW4/`.
+
 #### Vaultwarden на `rpi3`: перенос выполнен 2026-12-11
 
 Vaultwarden запущен из `/opt/infra/rpi3/whaleharbor/compose.yml` в прежнем проекте `whaleharbor`. Данные перенесены в `vaultwarden/vaultwarden/`, старый каталог `vaultwarden/data/` сохранён. На `rpi3` архив данных, контрольная сумма и рабочий Compose-файл для отката лежат в `~/infra-backups/rpi3-vaultwarden-20261211T021925Z.o4WvaK/`.
@@ -189,7 +213,7 @@ Vaultwarden запущен из `/opt/infra/rpi3/whaleharbor/compose.yml` в п�
 
 ### Поднятие всего стека на хосте
 
-Каждый тенант на хосте автономен. Чтобы поднять, например, всё `lighthouse/aiesecmoscow`, достаточно перейти в `lighthouse/aiesecmoscow/` и выполнить `docker compose up -d` — `include:` соберёт все подстекли. Полный проход по хосту одной командой:
+Каждый тенант на хосте автономен. Чтобы поднять, например, всё `lighthouse/aiesecmoscow`, достаточно перейти в `lighthouse/aiesecmoscow/` и выполнить `docker compose up -d` — `include:` соберёт все подстекли. Полный проход используйте только там, где нужно запустить все модули и удалить контейнеры, отсутствующие в Compose. Для `lighthouse` см. инструкции в записи о переносе выше.
 
 ```bash
 cd /opt/infra
@@ -248,4 +272,4 @@ GitHub Actions проверяет структуру репозитория и �
 4. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
 5. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
 6. `g580/mediaserver/nextcloud` хранит данные в `nextcloud/nextcloud-app/` и `nextcloud/nextcloud-db/` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
-7. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` на `v15-g5-irl` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.
+7. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.
