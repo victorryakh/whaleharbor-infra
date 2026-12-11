@@ -6,7 +6,6 @@ common/sing-box/
 common/netbird-client/*
 !common/netbird-client/*.env.example
 common/ollama/
-common/ooniprobe/
 /.kilo
 common/urnetwork
 
@@ -62,6 +61,7 @@ common/urnetwork
 /lighthouse/whaleharbor/syncthing/strelaysrv
 /lighthouse/whaleharbor/beszel/*
 !/lighthouse/whaleharbor/beszel/README.md
+/lighthouse/whaleharbor/ooniprobe/ooniprobe/
 /lighthouse/whaleharbor/yggdrasil/**/data/
 /lighthouse/whaleharbor/yggdrasil/yggdrasil/
 

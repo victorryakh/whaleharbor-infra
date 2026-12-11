@@ -84,6 +84,7 @@
 | lighthouse | whaleharbor | Syncthing relay + discovery (остановлены) | public при запуске | `syncthing.whaleharbor.net:22067/8443` |
 | lighthouse | whaleharbor | RustDesk hbbs + hbbr (остановлены) | public при запуске (host net) | `rustdesk.whaleharbor.net` |
 | lighthouse | whaleharbor | Yggdrasil-go (остановлен) | public при запуске (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
+| lighthouse | whaleharbor | OONI Probe | исходящие измерения | — |
 | lighthouse | victorryakh | Caddy + `personal-site/caddy/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |

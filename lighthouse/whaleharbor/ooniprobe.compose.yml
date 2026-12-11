@@ -1,10 +1,9 @@
 ---
-name: net-whaleharbor-ooniprobe
 services:
   ooniprobe:
     image: aaimio/ooniprobe:latest
     volumes:
-      - ./ooniprobe:/config
+      - ./ooniprobe/ooniprobe:/config
     environment:
       informed_consent: true
       upload_results: true
