@@ -1,0 +1,36 @@
+---
+services:
+  nextcloud-db:
+    image: docker.io/postgres:18
+    restart: unless-stopped
+    ports:
+      - 5433:5432
+    volumes:
+      - ./nextcloud/nextcloud-db:/var/lib/postgresql/18/docker
+    environment:
+      - POSTGRES_PASSWORD=xxx
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U nextcloud"]
+      timeout: 5s
+      retries: 5
+
+  nextcloud-app:
+    image: docker.io/nextcloud:latest
+    restart: unless-stopped
+    depends_on:
+      nextcloud-db:
+        condition: service_healthy
+    ports:
+      - 8081:80
+    links:
+      - nextcloud-db
+    volumes:
+      - ./nextcloud/nextcloud-app:/var/www/html
+      - ./media:/var/www/media
+    environment:
+      - POSTGRES_PASSWORD=xxx
+      - POSTGRES_DB=nextcloud
+      - POSTGRES_USER=nextcloud
+      - POSTGRES_HOST=nextcloud-db

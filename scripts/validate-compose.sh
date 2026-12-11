@@ -1,37 +1,52 @@
 #!/usr/bin/env bash
-# Validate Compose projects and standalone modules via `docker compose config --quiet`.
-# Used by pre-commit hook and can be invoked manually.
+# Validate tenant roots and standalone common configurations.
 set -euo pipefail
 
-if ! command -v docker >/dev/null 2>&1; then
-    echo "docker not found in PATH" >&2
+mode=${1:---examples}
+case "$mode" in
+    --examples|--worktree) ;;
+    *)
+        echo "Usage: $0 [--examples|--worktree]" >&2
+        exit 2
+        ;;
+esac
+
+if ! command -v docker >/dev/null 2>&1 || ! docker compose version >/dev/null 2>&1; then
+    echo "Docker Compose v2 is required" >&2
     exit 1
 fi
 
-if ! docker compose version >/dev/null 2>&1; then
-    echo "docker compose v2 not available (install 'docker-compose-plugin')" >&2
-    exit 1
+cd "$(git rev-parse --show-toplevel)"
+mapfile -d '' -t files < <(git ls-files -z -- ':(glob)*/*/compose.yml' \
+    ':(exclude,glob).*/**' common/compose.yml ':(glob)common/*.compose.yml')
+
+compose=(docker compose)
+if [[ "$mode" == --examples ]]; then
+    if [[ -n $(git ls-files -- '*.env') ]]; then
+        echo "Working env files must not be tracked in Git" >&2
+        exit 1
+    fi
+    snapshot=$(mktemp -d)
+    trap 'rm -rf -- "$snapshot"' EXIT
+    git checkout-index --all --prefix="$snapshot/"
+    while IFS= read -r -d '' example; do
+        cp -- "$snapshot/$example" "$snapshot/${example%.example}"
+    done < <(git ls-files -z -- '*.env.example')
+    cd "$snapshot"
+    compose=(env -i "PATH=$PATH" "HOME=$HOME" "DOCKER_CONFIG=${DOCKER_CONFIG:-$HOME/.docker}" docker compose)
 fi
 
 fail=0
-while IFS= read -r -d '' file; do
-    # The tenant root validates Immich with its project directory and immich.env.
-    if [[ "$file" == ./g580/aiesecmoscow/immich.compose.yml ]]; then
-        continue
-    fi
-    dir=$(dirname "$file")
-    name=$(basename "$file")
-    if ! (cd "$dir" && docker compose -f "$name" config --quiet); then
+for file in "${files[@]}"; do
+    if ! (cd "${file%/*}" && "${compose[@]}" -f "${file##*/}" config --quiet); then
         echo "FAIL: $file" >&2
         fail=1
     fi
-done < <(find . \( -name 'compose.yml' -o -name '*.compose.yml' \) \
-            -not -path './.git/*' -not -path './lighthouse/_common/*' \
-            -print0)
+done
 
 if [ "$fail" -ne 0 ]; then
     echo "compose validation failed" >&2
     exit 1
 fi
 
-echo "all compose files validated"
+echo "Validated ${#files[@]} Compose entry points"

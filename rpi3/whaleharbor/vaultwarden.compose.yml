@@ -6,6 +6,6 @@ services:
     environment:
       DOMAIN: "https://vw.whaleharbor.net"
     volumes:
-      - ./vaultwarden/data/:/data/
+      - ./vaultwarden/vaultwarden:/data/
     ports:
       - 8000:8000

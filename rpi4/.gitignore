@@ -1,9 +1,14 @@
 victorryakh/hermes/data
 victorryakh/ollama/
-!victorryakh/searxng/core-config/settings.yml
-victorryakh/searxng/
+victorryakh/searxng/core-config/
+victorryakh/searxng/core-data/
+victorryakh/searxng/valkey-data/
+victorryakh/searxng/searxng-core/
+victorryakh/searxng/searxng-valkey/
 victorryakh/mcphub/mcp_settings.json
 whaleharbor/data
 whaleharbor/postgres-data
 victorryakh/litellm/postgres/
-whaleharbor/superproductivity/*
+victorryakh/hermes/hermes/
+victorryakh/litellm/litellm-db/
+whaleharbor/superproductivity/webdav/

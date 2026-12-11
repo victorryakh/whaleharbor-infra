@@ -1,2 +1,3 @@
 data/
+/yggdrasil/
 # keep entrypoint.sh tracked (mode 755)

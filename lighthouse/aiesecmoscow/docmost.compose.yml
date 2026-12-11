@@ -16,7 +16,7 @@ services:
 
     restart: unless-stopped
     volumes:
-      - ./docmost/app-data:/app/data/storage
+      - ./docmost/docmost-app:/app/data/storage
     networks:
       - entrypoint_default
 
@@ -28,7 +28,7 @@ services:
       POSTGRES_PASSWORD: xxx
     restart: unless-stopped
     volumes:
-      - ./docmost/db-data:/var/lib/postgresql/data
+      - ./docmost/docmost-db:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U docmost -d docmost"]
       interval: 10s
@@ -41,7 +41,7 @@ services:
     image: docker.io/redis:7.2-alpine
     restart: unless-stopped
     volumes:
-      - ./docmost/redis-data:/data
+      - ./docmost/docmost-redis:/data
     networks:
       - entrypoint_default
 

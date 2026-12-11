@@ -1,0 +1,10 @@
+---
+services:
+  crawl4ai:
+    image: docker.io/unclecode/crawl4ai:0.9.4
+    ports:
+      - "11235:11235"
+    shm_size: "1g"
+    environment:
+      CRAWL4AI_API_TOKEN: "xxx"
+    restart: unless-stopped

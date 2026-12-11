@@ -14,3 +14,15 @@ whaleharbor/grafana/data
 whaleharbor/prometheus/data
 victorryakh/firefly/db/
 victorryakh/firefly/upload/
+
+aiesecmoscow/immich/database/
+aiesecmoscow/immich/immich-machine-learning/
+aiesecmoscow/immich/immich-server/
+mediaserver/jellyfin/jellyfin/
+mediaserver/nextcloud/nextcloud-app/
+mediaserver/nextcloud/nextcloud-db/
+mediaserver/qbittorrent/qbittorrent/
+victorryakh/firefly/app/
+whaleharbor/grafana/grafana/
+whaleharbor/prometheus/prometheus/
+whaleharbor/uptime-kuma/uptime-kuma/

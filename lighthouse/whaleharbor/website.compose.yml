@@ -12,7 +12,7 @@ services:
       - source: caddyfile
         target: /etc/caddy/Caddyfile
     volumes:
-      - ./website:/usr/share/caddy
+      - ./website/caddy:/usr/share/caddy
     expose: [ 80 ]
     networks:
       - entrypoint_default

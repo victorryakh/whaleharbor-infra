@@ -1,0 +1,31 @@
+---
+services:
+  caddy:
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`victorryakh.name`)"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
+      - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=myresolver"
+    image: docker.io/caddy:latest
+    restart: unless-stopped
+    configs:
+      - source: caddyfile
+        target: /etc/caddy/Caddyfile
+    volumes:
+      - ./personal-site/caddy:/usr/share/caddy
+    expose: [ 80 ]
+    networks:
+      - entrypoint_default
+
+configs:
+  caddyfile:
+    content: |
+      :80 {
+        root * /usr/share/caddy
+        file_server {
+          index index.html
+        }
+      }
+networks:
+  entrypoint_default:
+    external: true

@@ -16,7 +16,7 @@ services:
     image: "docker.io/nocodb/nocodb:latest"
     restart: unless-stopped
     volumes:
-      - "./nocodb/app-data:/usr/app/data"
+      - "./nocodb/nocodb-app:/usr/app/data"
     networks:
       - entrypoint_default
   nocodb-db:
@@ -34,7 +34,7 @@ services:
     image: docker.io/postgres:16.6
     restart: unless-stopped
     volumes:
-      - "./nocodb/db-data:/var/lib/postgresql/data"
+      - "./nocodb/nocodb-db:/var/lib/postgresql/data"
 
 networks:
   entrypoint_default:

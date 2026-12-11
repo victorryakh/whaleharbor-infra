@@ -1,0 +1,47 @@
+---
+services:
+  hermes:
+    build:
+      context: ./hermes
+    restart: unless-stopped
+    command: gateway run
+    depends_on:
+      searxng-core:
+        condition: service_started
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - HERMES_UID=1000
+      - HERMES_GID=1000
+      - HERMES_DASHBOARD=1
+      - SEARXNG_URL=http://searxng-core:8080
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "8642:8642"   # gateway API
+      - "9119:9119"   # dashboard (only reached when HERMES_DASHBOARD=1)
+    volumes:
+      - ./hermes/hermes:/opt/data
+      - ./hermes/hermes.env:/opt/data/.env
+      - ./hermes/entrypoint.sh:/opt/entrypoint.sh:ro
+      - /opt/infra:/opt/deployment:ro
+    # entrypoint: ['sh', '/opt/entrypoint.sh']
+#  ollama:
+#    image: docker.io/ollama/ollama:latest
+#    ports:
+#      - "11434:11434"
+#    volumes:
+#      - ./ollama:/root/.ollama:Z
+#    restart: unless-stopped
+
+#  mcphub:
+#    image: docker.io/samanhappy/mcphub:latest
+#    ports:
+#      - "3000:3000"
+#    volumes:
+#      - ./mcphub/mcp_settings.json:/app/mcp_settings.json:Z
+#    environment:
+#      - PORT=3000
+#      - BASE_PATH=
+#      - INIT_TIMEOUT=300000
+#    restart: unless-stopped

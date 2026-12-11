@@ -15,3 +15,15 @@ whaleharbor/syncthing/stdiscosrv
 whaleharbor/syncthing/strelaysrv
 whaleharbor/beszel/*
 !whaleharbor/beszel/README.md
+
+aiesecmoscow/docmost/docmost-app/
+aiesecmoscow/docmost/docmost-db/
+aiesecmoscow/docmost/docmost-redis/
+aiesecmoscow/nocodb/nocodb-app/
+aiesecmoscow/nocodb/nocodb-db/
+aiesecmoscow/planka/planka-app/
+aiesecmoscow/planka/planka-db/
+entrypoint/traefik/traefik/
+victorryakh/personal-site/caddy/
+whaleharbor/website/caddy/*.png
+whaleharbor/website/caddy/*.jpg

@@ -29,9 +29,10 @@ repos:
         language: python
         additional_dependencies: [PyYAML==6.0.3]
         files: ^(.*/)?(?:compose|[^/]+\.compose)\.yml$
-#      - id: validate-compose
-#        name: Validate compose files (docker compose config)
-#        entry: ./scripts/validate-compose.sh
-#        language: system
-#        pass_filenames: false
-#        files: ^(.*/)?compose\.yml$|^(.*/)?[^/]*\.compose\.yml$
+      - id: check-compose-structure
+        name: Check Compose structure
+        entry: python scripts/check-compose-structure.py
+        language: python
+        additional_dependencies: [PyYAML==6.0.3]
+        pass_filenames: false
+        always_run: true

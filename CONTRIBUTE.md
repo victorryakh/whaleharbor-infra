@@ -8,9 +8,23 @@
 
 ## 1. Структура каталога сервиса
 
-- **Хост = каталог верхнего уровня.** `lighthouse/`, `g580/`, `rpi4/` — корни соответствующих машин. Внутри — подкаталоги-тенанты.
-- **Тенант = владелец/проект.** `victorryakh` (личное), `whaleharbor` (общесетевое), `aiesecmoscow` (рабочее), `mediaserver` (домашний медиастек). Имя тенанта — префикс compose-проекта и метка в домене.
-- **Структура тенанта:** `compose.yml` лежит в корне `<host>/<tenant>/`. Определения сервисов можно вынести в `<service>.compose.yml` рядом с ним и подключить через `include:`. Данные, конфиги и скрипты сервисов можно хранить в подкаталогах. Примеры: `lighthouse/aiesecmoscow/` и `lighthouse/whaleharbor/`.
+- **Узел** — каталог хоста: `lighthouse/`, `g580/`, `rpi3/`, `rpi4/`. У каждого узла есть отслеживаемый `.gitignore`. `common/` содержит общие самостоятельные Compose-файлы и не считается узлом; каталоги узла с префиксом `_` зарезервированы для вспомогательных файлов.
+- **Тенант** — точка запуска Compose на узле, например `victorryakh`, `whaleharbor`, `aiesecmoscow` или `mediaserver`.
+- **Проект** — модуль `<project>.compose.yml` с одним или несколькими сервисами. `<service>` — точный ключ сервиса в его `services:`.
+
+```text
+<node>/
+  .gitignore
+  <tenant>/
+    compose.yml  # подключает каждый соседний модуль ровно один раз; без services:
+    <project>.compose.yml
+    <project>/
+      <service>.env          # рабочий env; вместо него допустим <project>.env
+      <service>.env.example  # отслеживаемый шаблон соответствующего env
+      <service>/             # локальные данные сервиса для bind mount
+```
+
+Корневой `compose.yml` может содержать общие `networks:`, `configs:` и другие объявления. Подкаталоги нужны только при наличии файлов или локальных данных; `.gitkeep` не используется.
 
 ---
 
@@ -19,9 +33,9 @@
 | Файл | Назначение |
 |------|-----------|
 | `compose.yml` | Root-файл тенанта. Точное имя — иначе сплошной проход по хосту (`find … -name compose.yml`) его не подхватит. |
-| `<service>.compose.yml` | Модуль, подключаемый через `include:` из root. |
-| `<service>/<name>.env` | Локальный файл переменных. `<name>` — имя сервиса или проекта. Не коммитится. |
-| `<service>/<name>.env.example` | Шаблон с теми же ключами, без секретных значений. Коммитится. |
+| `<project>.compose.yml` | Модуль рядом с `compose.yml` тенанта, подключаемый через его `include:`. |
+| `<project>/<service>.env` | Рабочий env отдельного сервиса, если он нужен. Можно использовать `<project>/<project>.env` для всего модуля. Игнорируется Git. |
+| `<project>/<name>.env.example` | Отслеживаемый шаблон для соответствующего `<name>.env`, без секретных значений. |
 
 ---
 
@@ -31,25 +45,25 @@
 - **Начало файла — `---`.** Маркер YAML-документа должен стоять с первой строки.
 - **Без `container_name:` и `hostname:`** в compose-файлах.
 - **Без `version:`** в compose-файлах (поле устарело в Compose v2).
-- **`include:` — только новая форма:**
+- **`include:` — форма с `path:`.** Модули с межмодульными зависимостями указывайте в одном списке:
   ```yaml
   include:
     - path:
-      - ./mod1.compose.yml
-      - ./mod2.compose.yml
+        - ./mod1.compose.yml
+        - ./mod2.compose.yml
   ```
-  Если модулю нужна собственная база для относительных путей, укажите `project_directory`. Для переменных подстановки `${...}` из файла укажите `env_file` в записи `include:` (пример: `g580/aiesecmoscow/compose.yml`).
+  По умолчанию относительные пути модуля считаются от каталога тенанта. Если базой должен быть каталог проекта, укажите `project_directory: ./<project>`. Для `${...}` из файла укажите общий `<project>.env` в `env_file` записи `include:` (пример: `g580/aiesecmoscow/compose.yml`).
 - **Trailing spaces** в YAML-строках запрещены (проверять `grep -n ' $' файл`).
 
 ---
 
 ## 4. Traefik-лейблы
 
-Сервисы на `lighthouse` используют **docker-labels** для маршрутизации; cross-host сервисы (`immich`, `homebox`, `hermes`) — статические TOML-роутеры в `lighthouse/entrypoint/compose.yml`.
+Сервисы на `lighthouse` используют **docker-labels** для маршрутизации; cross-host сервисы (`immich`, `homebox`, `hermes`) — статические TOML-роутеры в `lighthouse/entrypoint/traefik.compose.yml`.
 
 ### Минимальный набор лейблов для docker-routing
 
-Эталонный блок — `lighthouse/_common/traefik-labels.yml`. Скопируйте его в свой compose-файл, замените `<name>` и `<fqdn>`:
+Добавьте блок в определение сервиса, заменив `<name>` и `<fqdn>`:
 
 ```yaml
 labels:
@@ -61,13 +75,13 @@ labels:
 
 `<name>` — стабильный идентификатор роутера; `${COMPOSE_PROJECT_NAME}-<service>` для уникальности в проектах с include-модулями.
 
-> **Почему это не DRY через YAML-anchor.** Docker Compose не поддерживает merge YAML-списков через `<<:` — merge key работает только для mappings. Блок повторяется в каждом сервисе с подстановкой `<name>`/`<fqdn>`. Файл `_common/traefik-labels.yml` существует как канонический сниппет, а не как активный anchor.
+Compose-лейблы в форме списка указываются отдельно у каждого сервиса.
 
 ### Сеть
 
-Traefik и все сервисы на `lighthouse` подключены к **одной общей внешней сети** `entrypoint_default` (объявлена в `lighthouse/entrypoint/compose.yml`, создаётся вручную на хосте командой `docker network create entrypoint_default`).
+Docker-маршрутизация Traefik на `lighthouse` использует общую сеть `entrypoint_default` (см. `lighthouse/entrypoint/traefik.compose.yml`). Сервисы с `network_mode: host` к ней не добавляются.
 
-Каждый тенант на `lighthouse` декларирует её у себя в root-`compose.yml`:
+Объявите сеть в собранной конфигурации тенанта — в его `compose.yml` или в подключаемом модуле:
 
 ```yaml
 networks:
@@ -75,7 +89,7 @@ networks:
     external: true
 ```
 
-И **каждый сервис** тенанта обязан явно присоединиться к ней:
+Явно подключите к ней сервисы, которым нужна эта сеть:
 
 ```yaml
 services:
@@ -84,29 +98,19 @@ services:
       - entrypoint_default
 ```
 
-Модули `<service>.compose.yml` дополнительно объявляют сеть у себя на верхнем уровне — иначе они не проходят `scripts/validate-compose.sh`, который проверяет каждый файл standalone:
-
-```yaml
-networks:
-  entrypoint_default:
-    external: true
-```
-
-> **Почему нужны оба блока.** Top-level `networks:` — это только декларация доступной сети, она ни к чему не подключает. Сервис без своего `networks:` попадает в неявную сеть `<tenant>_default`. Traefik берёт адрес бэкенда из первой сети контейнера (`pkg/provider/docker → getIPAddress`), поэтому при расхождении сетей он дёргает IP чужого docker-моста, а `DOCKER-ISOLATION-STAGE-*` дропает такой трафик — отсюда `504 ... i/o timeout`.
-
-> Старые per-tenant сети (`<tenant>_default`) больше не используются — единая сеть устраняет необходимость править `entrypoint/compose.yml` при добавлении нового тенанта. БД/Redis тенанта тоже переводятся на `entrypoint_default`, иначе приложение перестанет видеть их.
+Верхнеуровневый `networks:` объявляет сеть. Подключение контейнера задаётся в `networks:` самого сервиса.
 
 Проверка после правки:
 
 ```bash
-docker compose config --format json | jq '.services | to_entries[] | {(.key): (.value.networks | keys)}'
+docker compose config --format json | jq '.services | to_entries[] | {(.key): (.value.networks // {} | keys)}'
 ```
 
-Все сервисы должны показывать `["entrypoint_default"]`.
+У сервисов, маршрутизируемых через Docker-провайдер Traefik, в списке должна быть `entrypoint_default`.
 
 ### Cross-host
 
-Для сервисов на `g580` / `rpi4` — открыть порт контейнера на хосте (`ports: ...`) и добавить блок в `lighthouse/entrypoint/compose.yml → configs.traefik.content`:
+Для сервисов на другом узле откройте порт контейнера на хосте (`ports: ...`) и добавьте блок в `lighthouse/entrypoint/traefik.compose.yml → configs.traefik.content`:
 
 ```toml
 http.routers.<name>.rule = "Host(`<fqdn>`)"
@@ -116,7 +120,7 @@ http.routers.<name>.tls.certResolver = "myresolver"
 http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.cloud:<port>" }]
 ```
 
-Не забыть про домен в SAN-листе Traefik (`entrypoint/compose.yml` → `--entrypoints.websecure.http.tls.domains`).
+Добавьте домен в SAN-лист Traefik, если его не покрывает действующий сертификат.
 
 ---
 
@@ -161,10 +165,10 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ## 6. Секреты и `.gitignore`
 
-- Храните оба файла в каталоге сервиса. Например, в `planka.compose.yml` укажите `env_file: ./planka/planka.env`, а в Git добавьте `planka/planka.env.example`. При развёртывании скопируйте шаблон в том же каталоге, убрав суффикс `.example`, и заполните значения.
-- Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории. При переименовании проверьте ссылки в Compose, скриптах и документации через `git grep`.
-- В `.gitignore` хоста или тенанта исключайте конкретные пути bind mount с локальными данными и конфигами, например `planka/db-data/`. Каталог самого сервиса должен оставаться доступен Git, чтобы отслеживать `*.env.example`.
-- ACME-сертификаты Traefik — в `lighthouse/entrypoint/acme/` (исключено).
+- Храните рабочий env и шаблон в каталоге проекта. Например, в `planka.compose.yml` укажите `env_file: ./planka/planka.env` и добавьте `planka/planka.env.example` в Git. При развёртывании скопируйте шаблон в том же каталоге, убрав суффикс `.example`, и заполните значения.
+- Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории. Правила узла или проекта должны оставлять `*.env.example` доступными Git.
+- Bind mounts с локальными данными кладите в `<project>/<service>/` и исключайте точные пути из Git. Например, данные БД Planka находятся в `planka/planka-db/`, сертификаты Traefik — в `lighthouse/entrypoint/traefik/traefik/`. Отслеживаемый файл конфигурации или скрипт можно монтировать прямо из каталога проекта.
+- Исключения задаются для конкретных модуля, сервиса и источника в `BIND_EXCEPTIONS` в `scripts/check-compose-structure.py`. Сейчас это общие `mediaserver/media/` и `rustdesk/data/`, пути Immich из окружения, `/etc/localtime`, Docker socket и `/opt/infra` у Hermes. При добавлении исключения объясните, почему данные общие или почему путь задаётся хостом.
 
 ---
 
@@ -173,26 +177,27 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 После добавления или удаления сервиса **обязательно**:
 
 1. Обновить таблицу «Сервисы, тенанты и домены» (`README.md:71-93`).
-2. Если сервис публичный и cross-host — добавить маршрут в `lighthouse/entrypoint/compose.yml` и SAN-лист.
+2. Если сервис публичный и cross-host — добавить маршрут в `lighthouse/entrypoint/traefik.compose.yml` и при необходимости в SAN-лист.
 3. Если у сервиса есть домен — добавить в таблицу «Домены и TLS» (`README.md:99-103`).
 
 ---
 
-## 8. Валидация перед коммитом (pre-commit)
+## 8. Проверки перед коммитом и мерджем
 
-Перед коммитом запускается pre-commit-хук (см. `.pre-commit-config.yaml` в корне):
+Установите хуки командой `pre-commit install`. Конфигурация находится в `.pre-commit-config.yaml`.
 
-- `check-compose-style` проверяет маркер `---` и запрещённые ключи в добавляемых в коммит `compose.yml` и `*.compose.yml`. Для проверки всех файлов: `pre-commit run check-compose-style --all-files`.
-- `validate-compose` запускает `docker compose config --quiet` для корневых файлов и автономных модулей. Immich проверяется через корневой файл тенанта, который задаёт его `project_directory`. Для проверки нужны Docker и Compose v2:
+- `check-compose-style` проверяет маркер `---` и запрещённые ключи в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
+- `./scripts/validate-compose.sh` собирает конфигурацию всех тенантов и самостоятельных файлов `common/` через `docker compose config --quiet`. По умолчанию он проверяет временную копию файлов из индекса Git, создавая env из шаблонов. Добавьте проверяемые изменения в индекс перед запуском. Режим `--worktree` использует рабочие env и требует их для всех стеков; для одного тенанта достаточно выполнить `docker compose config --quiet` в его каталоге.
   ```bash
   ./scripts/validate-compose.sh
+  ./scripts/validate-compose.sh --worktree
   ```
 
-Коммит невозможен, если хотя бы один файл невалиден — это автоматически закрывает класс ошибок «не выровнены отступы», «битая ссылка в `include:`», «отсутствует том».
+GitHub Actions запускает обе проверки структуры и сборку с шаблонами в задании **Compose validation**. Чтобы проверка блокировала мердж в `main`, отметьте её обязательной в правилах ветки GitHub.
 
 ---
 
 ## 9. Известные ограничения и drift
 
 - **`hub.aiesecmoscow.ru`** отсутствует в SAN-листе Traefik — TODO, требует решения по DNS/Cloudflare-токенам (см. `README.md:190`).
-- **Inlined-секреты** в `nocodb.compose.yml`, `homebox/compose.yml`, `docmost.compose.yml`, `mediaserver/compose.yml` — отдельный план с ротацией значений.
+- **Inlined-секреты** в нескольких модулях — отдельная миграция с ротацией значений.

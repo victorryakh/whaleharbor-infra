@@ -10,8 +10,8 @@ exposes no domain on whaleharbor.net.
 |---|---|
 | `../yggdrasil.compose.yml` | Service definition included by the tenant's `../compose.yml`. |
 | `entrypoint.sh` | Idempotent first-boot generator (`yggdrasil -genconf`) and admin-listen lock to localhost. |
-| `data/yggdrasil.conf` | Persistent HJSON config, generated on first run. Contains the node's persistent `PrivateKey`. Not in git. |
-| `.gitignore` | Excludes `data/`. |
+| `yggdrasil/yggdrasil.conf` | Persistent HJSON config, generated on first run. Contains the node's persistent `PrivateKey`. Not in git. |
+| `.gitignore` | Excludes the persistent config directory. |
 
 ## Network & capabilities
 

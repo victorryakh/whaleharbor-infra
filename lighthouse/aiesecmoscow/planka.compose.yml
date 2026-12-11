@@ -9,7 +9,7 @@ services:
     image: ghcr.io/plankanban/planka:2.0.0-rc.3
     restart: unless-stopped
     volumes:
-      - ./planka/app-data:/app/data
+      - ./planka/planka-app:/app/data
     ports:
       - 3000:1337
     env_file: ./planka/planka.env
@@ -23,7 +23,7 @@ services:
     image: docker.io/postgres:16-alpine
     restart: unless-stopped
     volumes:
-      - ./planka/db-data:/var/lib/postgresql/data
+      - ./planka/planka-db:/var/lib/postgresql/data
     environment:
       - POSTGRES_DB=planka
       - POSTGRES_HOST_AUTH_METHOD=trust
