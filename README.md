@@ -216,7 +216,7 @@ GitHub Actions проверяет структуру репозитория и �
 - Шаблон `*.env.example` хранится в каталоге проекта. Секретные значения оставляются пустыми.
 - Рабочий `*.env` хранится там же и исключён корневым `.gitignore`.
 - `mcp_settings.json` для MCPHub идёт по той же схеме: `mcp_settings.json.example` в репозитории, `mcp_settings.json` локально.
-- Вольюмы с данными (Postgres, SQLite, фото, конфиги) — в `.gitignore` соответствующего хоста/тенанта.
+- Пути к вольюмам с данными (Postgres, SQLite, фото, конфиги) исключены корневым `.gitignore`.
 - ACME-сертификаты Traefik лежат в `lighthouse/entrypoint/traefik/traefik/` (исключено).
 
 ## Известные ограничения и TODO

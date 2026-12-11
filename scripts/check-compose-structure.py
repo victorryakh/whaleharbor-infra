@@ -199,19 +199,13 @@ def check_repository(paths):
     }
     compose_paths = {path for path in candidates if compose_file(path)}
     nodes = {path.parts[0] for path in candidates if len(path.parts) > 1}
-    nodes.update(
-        path.parts[0] for path in paths
-        if len(path.parts) == 2 and path.name == ".gitignore"
-        and path.parts[0] != "common" and not path.parts[0].startswith(".")
-    )
     tenants = {
         Path(*path.parts[:2]) for path in paths
         if len(path.parts) >= 3 and path.parts[0] in nodes and not path.parts[1].startswith("_")
     }
 
-    for node in sorted(nodes):
-        if Path(node, ".gitignore") not in paths:
-            errors.append(f"{node}/.gitignore: отсутствует в Git")
+    if Path(".gitignore") not in paths:
+        errors.append(".gitignore: отсутствует в Git")
     for path in sorted(compose_paths):
         if path.parent not in tenants:
             errors.append(f"{path}: Compose-файл узла должен находиться прямо в каталоге тенанта")

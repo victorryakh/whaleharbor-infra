@@ -8,13 +8,12 @@
 
 ## 1. Структура каталога сервиса
 
-- **Узел** — каталог хоста: `lighthouse/`, `g580/`, `rpi3/`, `rpi4/`. У каждого узла есть отслеживаемый `.gitignore`. `common/` содержит общие самостоятельные Compose-файлы и не считается узлом; каталоги узла с префиксом `_` зарезервированы для вспомогательных файлов.
+- **Узел** — каталог хоста: `lighthouse/`, `g580/`, `rpi3/`, `rpi4/`. `common/` содержит общие самостоятельные Compose-файлы и не считается узлом; каталоги узла с префиксом `_` зарезервированы для вспомогательных файлов.
 - **Тенант** — точка запуска Compose на узле, например `victorryakh`, `whaleharbor`, `aiesecmoscow` или `mediaserver`.
 - **Проект** — модуль `<project>.compose.yml` с одним или несколькими сервисами. `<service>` — точный ключ сервиса в его `services:`.
 
 ```text
 <node>/
-  .gitignore
   <tenant>/
     compose.yml  # подключает каждый соседний модуль ровно один раз; без services:
     <project>.compose.yml
@@ -166,8 +165,8 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 ## 6. Секреты и `.gitignore`
 
 - Храните рабочий env и шаблон в каталоге проекта. Например, в `planka.compose.yml` укажите `env_file: ./planka/planka.env` и добавьте `planka/planka.env.example` в Git. При развёртывании скопируйте шаблон в том же каталоге, убрав суффикс `.example`, и заполните значения.
-- Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории. Правила узла или проекта должны оставлять `*.env.example` доступными Git.
-- Bind mounts с локальными данными кладите в `<project>/<service>/` и исключайте точные пути из Git. Например, данные БД Planka находятся в `planka/planka-db/`, сертификаты Traefik — в `lighthouse/entrypoint/traefik/traefik/`. Отслеживаемый файл конфигурации или скрипт можно монтировать прямо из каталога проекта.
+- Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории и оставляет `*.env.example` доступными Git.
+- Bind mounts с локальными данными кладите в `<project>/<service>/` и добавляйте точные пути в корневой `.gitignore`. Например, данные БД Planka находятся в `lighthouse/aiesecmoscow/planka/planka-db/`, сертификаты Traefik — в `lighthouse/entrypoint/traefik/traefik/`. Отслеживаемый файл конфигурации или скрипт можно монтировать прямо из каталога проекта.
 - Исключения задаются для конкретных модуля, сервиса и источника в `BIND_EXCEPTIONS` в `scripts/check-compose-structure.py`. Сейчас это общие `mediaserver/media/` и `rustdesk/data/`, пути Immich из окружения, `/etc/localtime`, Docker socket и `/opt/infra` у Hermes. При добавлении исключения объясните, почему данные общие или почему путь задаётся хостом.
 
 ---
