@@ -1,0 +1,11 @@
+---
+services:
+  sing-box:
+    image: ghcr.io/sagernet/sing-box
+    restart: unless-stopped
+    ports:
+      - 1080:1080
+      - 9091:9090
+    volumes:
+      - ./sing-box:/etc/sing-box/
+    command: -D /var/lib/sing-box -C /etc/sing-box/ run

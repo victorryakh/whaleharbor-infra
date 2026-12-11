@@ -39,7 +39,7 @@
 ├── rpi3/
 │   └── whaleharbor/         # Vaultwarden, ngIRCd
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
-    ├── victorryakh/         # hermes, mcphub, searxng + valkey
+    ├── victorryakh/         # hermes, searxng + valkey, crawl4ai, litellm + postgres
     └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
 ```
 
@@ -65,9 +65,9 @@
         ┌────────┴─────────┐  ┌────────┴─────────┐  ┌────────┴─────────┐
         │ g580             │  │ rpi3             │  │ rpi4             │
         │ immich, homebox   │  │ Vaultwarden      │  │ hermes (public)  │
-        │ qbittorrent,      │  │ ngIRCd (LAN)     │  │ mcphub, searxng, │
-        │ jellyfin,        │  └──────────────────┘  │ valkey (LAN)     │
-        │ nextcloud        │                        │ WebDAV (LAN)     │
+        │ qbittorrent,      │  │ ngIRCd (LAN)     │  │ SearXNG + Valkey │
+        │ jellyfin,        │  └──────────────────┘  │ Crawl4AI, WebDAV │
+        │ nextcloud        │                        │ (LAN)            │
         └──────────────────┘                        └──────────────────┘
 ```
 
@@ -96,8 +96,9 @@
 | rpi3 | whaleharbor | Vaultwarden | public (через Traefik) | `vw.whaleharbor.net` |
 | rpi3 | whaleharbor | ngIRCd | LAN | `rpi3.local:6667` (TCP) |
 | rpi4 | victorryakh | Hermes (agent gateway) | public (через Traefik) | `hermes.whaleharbor.net` |
-| rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
+| rpi4 | victorryakh | Crawl4AI | LAN | `:11235` |
+| rpi4 | victorryakh | LiteLLM + Postgres (остановлены) | LAN при запуске | `:4000` |
 | common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
 | common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
@@ -147,7 +148,7 @@ docker compose up -d
 1. На старой версии проверьте имя действующего Compose-проекта и реальные источники bind mounts. Особенно это важно для Vaultwarden на `rpi3`, который запускался из отдельного файла, и для каталогов, заданных через env, симлинки или точки монтирования.
 2. Сохраните старую ревизию и рабочие env, остановите затронутые сервисы из старой конфигурации и сделайте резервную копию данных с сохранением владельца и прав. Для сайта Whaleharbor сохраните также локальные файлы в `website/`, включая игнорируемые изображения.
 3. Обновите checkout. Скопируйте данные и рабочие env по таблице, сохраняя старые копии до проверки. Для уже заполненного каталога назначения сначала разберите расхождение; файлы сайта, уже отслеживаемые по новому пути, берите из новой ревизии.
-4. В корне каждого затронутого тенанта выполните `docker compose config --quiet`, проверьте новые источники bind mounts и наличие прежних данных по этим путям, затем выполните `docker compose up -d`. Проверьте `docker compose ps` и приложенческие данные. При откате остановите новый стек; если он уже принял записи, сохраните их перед возвратом старой конфигурации и данных.
+4. В корне каждого затронутого тенанта выполните `docker compose config --quiet` и проверьте новые источники bind mounts и наличие прежних данных. Запустите `docker compose up -d`; если часть сервисов должна остаться остановленной, укажите имена нужных сервисов. Проверьте `docker compose ps` и приложенческие данные. При откате остановите новый стек; если он уже принял записи, сохраните их перед возвратом старой конфигурации и данных.
 
 Все пути в таблице указаны **от каталога тенанта**:
 
@@ -177,6 +178,14 @@ Vaultwarden запущен из `/opt/infra/rpi3/whaleharbor/compose.yml` в п�
 #### ngIRCd на `rpi3`
 
 Модуль `ngircd.compose.yml` подключён к общему проекту `whaleharbor`. [Конфигурация ngIRCd](rpi3/whaleharbor/ngircd/ngircd/ngircd.conf) хранится в Git: серверных операторов нет, а клиенты автоматически входят в постоянный канал `#general`. На `rpi3` резервная копия прежней конфигурации лежит в `~/infra-backups/rpi3-ngircd-20261211T022913Z.ysS8GE/`.
+
+#### `rpi4`: перенос выполнен 2026-12-11
+
+`/opt/infra` обновлён с `6bbdf6d` до `e52e5ad`. Hermes, SearXNG и Valkey запущены с новыми bind mounts. После переноса проверены панель Hermes через публичный домен, SearXNG на `:8080`, `PING` Valkey, `/health` Crawl4AI и запрос аутентификации WebDAV на `:2345`.
+
+Прежние каталоги и env сохранены. Резервная копия перед переносом лежит на `rpi4` в `~/infra-rpi4-migration-2026-12-11.PKTeOP/data.tar`. Ревизия доставлена через Git bundle: GitHub отклонил SSH-аутентификацию с хоста.
+
+Данные и env LiteLLM перенесены; LiteLLM и его Postgres остаются остановленными. Пока они не нужны, в `rpi4/victorryakh` запускайте рабочие сервисы командой `docker compose up -d hermes searxng-core searxng-valkey crawl4ai`. Для включения LiteLLM используйте `docker compose up -d litellm-app`, чтобы Compose применил новые пути.
 
 ### Поднятие всего стека на хосте
 
