@@ -12,7 +12,7 @@
 4. **Compose по модулям.** Сервисы описываются в `<project>.compose.yml`. Корневой `compose.yml` тенанта подключает все модули через `include:` и не содержит `services:`.
 5. **Traefik — единственный публичный вход.** Один обратный прокси на `lighthouse` обслуживает всю внешнюю HTTPS-зону. Сервисы либо сами ставят Traefik-лейблы, либо описаны статически в динамической конфигурации Traefik для cross-host маршрутов.
 6. **TLS — через Cloudflare DNS-01.** Один ACME-резолвер `myresolver`; SAN-лист покрывает все публичные домены.
-7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
+7. **Netbird — приватная mesh-сеть между хостами.** Хосты видят друг друга по именам `lighthouse.netbird.cloud`, `g580.netbird.cloud`, `rpi3.netbird.cloud`, `rpi4.netbird.cloud`. Сейчас клиент Netbird ставится нативно в ОС; `common/netbird.compose.yml` — заготовка под контейнерный вариант.
 8. **Секреты — `*.env.example` + локальный `*.env`.** Оба файла лежат в каталоге проекта. В Git добавляются шаблоны; вольюмы с локальными данными исключены через `.gitignore`.
 9. **Развёртывание — вручную: `git pull` + `docker compose up -d` на каждом хосте.** Каждый compose автономен; автоматической доставки нет — CI/CD отложен в отдельную ветку (см. «Автоматическая доставка»).
 
@@ -37,7 +37,7 @@
 │   ├── aiesecmoscow/        # immich, homebox
 │   └── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
 ├── rpi3/
-│   └── whaleharbor/         # Vaultwarden
+│   └── whaleharbor/         # Vaultwarden, ngIRCd
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
     ├── victorryakh/         # hermes, mcphub, searxng + valkey
     └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
@@ -59,19 +59,19 @@
         whaleharbor│    │aiesecmoscow
         victorryakh│    │file-provider
                   │    │    │
-            Netbird mesh (lighthouse ⇄ g580 ⇄ rpi4)
-                  ▲                ▲
-                  │                │
-        ┌─────────┴────────┐  ┌────┴──────────────┐
-        │       g580       │  │       rpi4        │
-        │  immich, homebox │  │ hermes (public)   │
-        │  qbittorrent,    │  │ mcphub, searxng,  │
-        │  jellyfin,       │  │ valkey (LAN)      │
-        │  nextcloud       │  │ WebDAV (LAN)      │
-        └──────────────────┘  └───────────────────┘
+            Netbird mesh (lighthouse ⇄ g580 ⇄ rpi3 ⇄ rpi4)
+                 ▲                     ▲                     ▲
+                 │                     │                     │
+        ┌────────┴─────────┐  ┌────────┴─────────┐  ┌────────┴─────────┐
+        │ g580             │  │ rpi3             │  │ rpi4             │
+        │ immich, homebox   │  │ Vaultwarden      │  │ hermes (public)  │
+        │ qbittorrent,      │  │ ngIRCd (LAN)     │  │ mcphub, searxng, │
+        │ jellyfin,        │  └──────────────────┘  │ valkey (LAN)     │
+        │ nextcloud        │                        │ WebDAV (LAN)     │
+        └──────────────────┘                        └──────────────────┘
 ```
 
-Внутри mesh Traefik обращается к контейнерам по адресам вида `http://<host>.netbird.cloud:<port>`. Эти адреса зафиксированы в `lighthouse/entrypoint/traefik.compose.yml → configs.traefik.content` (Immich `:2283`, Homebox `:3100`, Hermes `:9119`).
+Внутри mesh Traefik обращается к контейнерам по адресам вида `http://<host>.netbird.cloud:<port>`. Эти адреса зафиксированы в `lighthouse/entrypoint/traefik.compose.yml → configs.traefik.content` (Immich `:2283`, Homebox `:3100`, Vaultwarden `:8000`, Hermes `:9119`).
 
 ## Сервисы, тенанты и домены
 
@@ -93,6 +93,8 @@
 | g580 | mediaserver | qBittorrent | LAN | `:8080` |
 | g580 | mediaserver | Jellyfin | LAN (host net) | `:8096` |
 | g580 | mediaserver | Nextcloud + Postgres | LAN | `:8081` / `:5433` |
+| rpi3 | whaleharbor | Vaultwarden | public (через Traefik) | `vw.whaleharbor.net` |
+| rpi3 | whaleharbor | ngIRCd | LAN | `rpi3.local:6667` (TCP) |
 | rpi4 | victorryakh | Hermes (agent gateway) | public (через Traefik) | `hermes.whaleharbor.net` |
 | rpi4 | victorryakh | MCPHub | LAN | `:3000` |
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
@@ -100,7 +102,7 @@
 | common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
-Cross-host маршруты (например, `immich`, `homebox`, `hermes`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
+Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
 ## Домены и TLS
 
@@ -115,7 +117,7 @@ Traefik слушает entrypoint `web` (`:80`, 301-редирект на `webse
 
 ## Развёртывание
 
-Подразумевается, что на хосте уже установлены Docker Engine, Docker Compose v2 и Git, а на `lighthouse` дополнительно настроен Netbird-клиент, дающий хостнейм `lighthouse.netbird.cloud` (аналогично для `g580` и `rpi4`).
+Подразумевается, что на хосте уже установлены Docker Engine, Docker Compose v2 и Git, а на `lighthouse` дополнительно настроен Netbird-клиент, дающий хостнейм `lighthouse.netbird.cloud` (аналогично для `g580`, `rpi3` и `rpi4`).
 
 ### Свежий хост
 
@@ -166,6 +168,16 @@ docker compose up -d
 
 Если хост ещё на версии до переименования env, используйте его фактические рабочие файлы: `immich/.env` → `immich/immich.env`, `grafana/.env` → `grafana/grafana.env`, `.docmost.env` → `docmost/docmost.env`, `.planka.env` → `planka/planka.env`, `.env` в `lighthouse/entrypoint/` → `traefik/traefik.env`, `hermes/.env` → `hermes/hermes.env`, `litellm/.env` → `litellm/litellm.env`.
 
+#### Vaultwarden на `rpi3`: перенос выполнен 2026-12-11
+
+Vaultwarden запущен из `/opt/infra/rpi3/whaleharbor/compose.yml` в прежнем проекте `whaleharbor`. Данные перенесены в `vaultwarden/vaultwarden/`, старый каталог `vaultwarden/data/` сохранён. На `rpi3` архив данных, контрольная сумма и рабочий Compose-файл для отката лежат в `~/infra-backups/rpi3-vaultwarden-20261211T021925Z.o4WvaK/`.
+
+Порт хоста `8000` ведёт на порт `80` контейнера. После переноса контейнер перешёл в `healthy`, проверка целостности SQLite прошла, количество записей в проверенных таблицах совпало. `/alive` вернул HTTP 200 по `http://rpi3.local:8000/alive` и `https://vw.whaleharbor.net/alive`.
+
+#### ngIRCd на `rpi3`
+
+Модуль `ngircd.compose.yml` подключён к общему проекту `whaleharbor`. [Конфигурация ngIRCd](rpi3/whaleharbor/ngircd/ngircd/ngircd.conf) хранится в Git: серверных операторов нет, а клиенты автоматически входят в постоянный канал `#general`. На `rpi3` резервная копия прежней конфигурации лежит в `~/infra-backups/rpi3-ngircd-20261211T022913Z.ysS8GE/`.
+
 ### Поднятие всего стека на хосте
 
 Каждый тенант на хосте автономен. Чтобы поднять, например, всё `lighthouse/aiesecmoscow`, достаточно перейти в `lighthouse/aiesecmoscow/` и выполнить `docker compose up -d` — `include:` соберёт все подстекли. Полный проход по хосту одной командой:
@@ -198,7 +210,7 @@ GitHub Actions проверяет структуру репозитория и �
      traefik.http.routers.<name>.tls.certresolver=myresolver
      ```
    - для Docker-маршрутизации явно подключить контейнер к `entrypoint_default` (см. CONTRIBUTE.md §4).
-5. **Если сервис живёт на другом хосте (`g580`, `rpi4`):**
+5. **Если сервис живёт на другом хосте (`g580`, `rpi3`, `rpi4`):**
    - открыть порт контейнера на хосте (`ports: ...`);
    - добавить в `lighthouse/entrypoint/traefik.compose.yml → configs.traefik.content` блок:
      ```

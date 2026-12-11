@@ -2,3 +2,4 @@
 include:
   - path:
       - ./vaultwarden.compose.yml
+      - ./ngircd.compose.yml

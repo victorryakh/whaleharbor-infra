@@ -78,6 +78,8 @@ common/urnetwork
 /lighthouse/whaleharbor/website/caddy/*.jpg
 
 # rpi3
+/rpi3/whaleharbor/ngircd/ngircd/*
+!/rpi3/whaleharbor/ngircd/ngircd/ngircd.conf
 /rpi3/whaleharbor/vaultwarden/data/
 /rpi3/whaleharbor/vaultwarden/vaultwarden/
 
