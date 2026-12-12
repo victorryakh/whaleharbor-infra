@@ -36,7 +36,7 @@
 ├── g580/                    # домашний «metal»-хост — тяжёлые/ёмкие сервисы
 │   ├── aiesecmoscow/        # immich, homebox
 │   ├── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
-│   ├── victorryakh/         # firefly (не развёрнут)
+│   ├── victorryakh/         # firefly
 │   └── whaleharbor/         # uptime-kuma, prometheus, grafana
 ├── rpi3/
 │   └── whaleharbor/         # Vaultwarden, ngIRCd
@@ -98,6 +98,7 @@
 | g580 | mediaserver | qBittorrent | LAN | `:8080` |
 | g580 | mediaserver | Jellyfin | LAN (host net) | `:8096` |
 | g580 | mediaserver | Nextcloud + Postgres | LAN | `:8081` / `:5433` |
+| g580 | victorryakh | Firefly III + MariaDB + cron | LAN / Netbird | `:8085` |
 | rpi3 | whaleharbor | Vaultwarden | public (через Traefik) | `vw.whaleharbor.net` |
 | rpi3 | whaleharbor | ngIRCd | LAN | `rpi3.local:6667` (TCP) |
 | rpi4 | victorryakh | Hermes (agent gateway) | public (через Traefik) | `hermes.whaleharbor.net` |
@@ -107,6 +108,14 @@
 | common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
 | common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
+
+Для запуска Firefly III на `g580/victorryakh`
+скопируйте `firefly/firefly.env.example` в `firefly/firefly.env` и `firefly/db.env.example`
+в `firefly/db.env`: задайте разные случайные 32-символьные `APP_KEY` и
+`STATIC_CRON_TOKEN`, одинаковый пароль в `DB_PASSWORD` и `MYSQL_PASSWORD`,
+а `APP_URL` замените на адрес, по которому будете открывать сервис (`:8085`).
+Затем из `g580/victorryakh` выполните `docker compose up -d`; cron обращается
+к приложению ежедневно в 03:00 по времени контейнера.
 
 Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`, `kuma`, `grafana`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
@@ -161,7 +170,7 @@ docker compose up -d
 | --- | --- |
 | `g580/aiesecmoscow` | `immich/model-cache/` → `immich/immich-machine-learning/`; `immich/postgres/` → `immich/database/`; `immich/library/` → `immich/immich-server/` только при локальном хранении фото |
 | `g580/mediaserver` | `qbittorrent-data/` → `qbittorrent/qbittorrent/`; `jellyfin-config/` → `jellyfin/jellyfin/config/`; `jellyfin-cache/` → `jellyfin/jellyfin/cache/`; `nextcloud-data/` → `nextcloud/nextcloud-app/`; `nextcloud-db/` → `nextcloud/nextcloud-db/` |
-| `g580/victorryakh` | `firefly/firefly-app.env` → `firefly/app.env`; `firefly/firefly-db.env` → `firefly/db.env`; `firefly/upload/` → `firefly/app/` |
+| `g580/victorryakh` | `firefly/firefly-app.env` → `firefly/firefly.env`; `firefly/firefly-db.env` → `firefly/db.env`; `firefly/upload/` → `firefly/app/` |
 | `g580/whaleharbor` | `kuma/` → `uptime-kuma/uptime-kuma/`; `prometheus/data/` → `prometheus/prometheus/`; `grafana/data/` → `grafana/grafana/` |
 | `lighthouse/aiesecmoscow` | `docmost/app-data/` → `docmost/docmost-app/`; `docmost/db-data/` → `docmost/docmost-db/`; `docmost/redis-data/` → `docmost/docmost-redis/`; `nocodb/app-data/` → `nocodb/nocodb-app/`; `nocodb/db-data/` → `nocodb/nocodb-db/`; `planka/app-data/` → `planka/planka-app/`; `planka/db-data/` → `planka/planka-db/` |
 | `lighthouse/entrypoint` | `entrypoint.env` → `traefik/traefik.env`; `acme/` → `traefik/traefik/` |
