@@ -6,7 +6,7 @@ services:
       - "traefik.http.routers.planka.rule=Host(`planka.aiesecmoscow.whaleharbor.net`)"
       - "traefik.http.routers.planka.entrypoints=websecure"
       - "traefik.http.routers.planka.tls.certresolver=myresolver"
-    image: ghcr.io/plankanban/planka:2.0.0-rc.3
+    image: ghcr.io/plankanban/planka:2.3.1@sha256:f767ab97b878265ea1fff826867718d6ffa95dac04cd979fb5db82489806fb51
     restart: unless-stopped
     volumes:
       - ./planka/planka-app:/app/data
