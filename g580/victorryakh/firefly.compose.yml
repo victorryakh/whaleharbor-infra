@@ -14,6 +14,7 @@ services:
       DB_PORT: "3306"
       DB_DATABASE: "firefly"
       DB_USERNAME: "firefly"
+      DB_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD environment missing}"
     ports:
       - 8085:8080
     depends_on:
@@ -21,11 +22,14 @@ services:
   db:
     image: mariadb:lts
     restart: unless-stopped
-    env_file: ./firefly/db.env
+    env_file:
+      - path: ./firefly/db.env
+        required: false
     environment:
       MYSQL_RANDOM_ROOT_PASSWORD: "yes"
       MYSQL_USER: "firefly"
       MYSQL_DATABASE: "firefly"
+      MYSQL_PASSWORD: "${DB_PASSWORD:?DB_PASSWORD environment missing}"
     volumes:
       - ./firefly/db:/var/lib/mysql
   cron:

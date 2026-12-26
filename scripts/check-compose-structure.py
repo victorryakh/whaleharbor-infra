@@ -73,7 +73,7 @@ def ignored(path):
     return result.returncode == 0
 
 
-def check_includes(root, document, modules, errors):
+def check_includes(root, document, modules, examples, errors):
     entries = document.get("include", [])
     if not isinstance(entries, list):
         errors.append(f"{root}: include должен быть списком")
@@ -84,18 +84,21 @@ def check_includes(root, document, modules, errors):
     counts = Counter()
     for entry in entries:
         fields = entry if isinstance(entry, dict) else {"path": entry}
+        allowed_env = set()
         for source in as_list(fields.get("path")):
             module = relative_path(tenant, source)
             if module not in modules:
                 errors.append(f"{root}: include должен ссылаться на соседний отслеживаемый модуль: {source!r}")
                 continue
             project_dir = tenant / module.name.removesuffix(MODULE_SUFFIX)
+            allowed_env.add(project_dir / f"{project_dir.name}.env")
             base = relative_path(tenant, fields.get("project_directory", "."))
             if base not in (tenant, project_dir):
                 errors.append(f"{root}: {module.name}: project_directory должен быть {tenant} или {project_dir}")
                 base = tenant
-            includes[module] = (base, fields.get("env_file", []))
+            includes[module] = base
             counts[module] += 1
+        check_env(fields.get("env_file", []), tenant, allowed_env, root, examples, errors)
 
     for module in sorted(modules):
         if counts[module] != 1:
@@ -103,10 +106,12 @@ def check_includes(root, document, modules, errors):
     return includes
 
 
-def check_env(value, base, allowed, context, examples, errors):
+def check_env(value, base, allowed, context, examples, errors, checked_file=None):
     for entry in as_list(value):
         source = entry.get("path") if isinstance(entry, dict) else entry
         path = relative_path(base, source)
+        if checked_file is not None and path == checked_file:
+            continue
         if path not in allowed:
             expected = ", ".join(str(item) for item in sorted(allowed))
             errors.append(f"{context}: неверный путь env {source!r}; ожидается {expected}")
@@ -129,7 +134,9 @@ def check_service(module, project_dir, service, definition, base, paths, example
     project = project_dir.name
     service_dir = project_dir / service
     allowed_env = {project_dir / f"{name}.env" for name in (project, service)}
-    check_env(definition.get("env_file", []), base, allowed_env, context, examples, errors)
+    required_env = project_dir / f"{project}.env.required"
+    checked_file = required_env if required_env in paths and required_env.is_file() and not required_env.is_symlink() else None
+    check_env(definition.get("env_file", []), base, allowed_env, context, examples, errors, checked_file)
 
     exceptions = BIND_EXCEPTIONS.get((str(module), service), set())
     for mount in as_list(definition.get("volumes", [])):
@@ -168,12 +175,11 @@ def check_tenant(tenant, modules, paths, examples, errors):
     if not modules:
         errors.append(f"{root}: у тенанта должен быть хотя бы один модуль *.compose.yml")
 
-    includes = check_includes(root, document, modules, errors)
+    includes = check_includes(root, document, modules, examples, errors)
     for module in sorted(modules):
         project = module.name.removesuffix(MODULE_SUFFIX)
         project_dir = tenant / project
-        base, include_env = includes.get(module, (tenant, []))
-        check_env(include_env, tenant, {project_dir / f"{project}.env"}, root, examples, errors)
+        base = includes.get(module, tenant)
 
         definition = load_mapping(module)
         services = definition.get("services")

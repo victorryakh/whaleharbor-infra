@@ -5,7 +5,7 @@ services:
     ports:
       - "4000:4000"
     environment:
-      DATABASE_URL: "postgresql://litellm:xxx@litellm-db:5432/litellm"
+      DATABASE_URL: "postgresql://litellm:${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD environment missing}@litellm-db:5432/litellm"
       STORE_MODEL_IN_DB: "True"
     env_file: ./litellm/litellm.env
     depends_on:
@@ -16,7 +16,7 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: "litellm"
-      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_PASSWORD: "${LITELLM_DB_PASSWORD:?LITELLM_DB_PASSWORD environment missing}"
       POSTGRES_DB: "litellm"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U litellm"]

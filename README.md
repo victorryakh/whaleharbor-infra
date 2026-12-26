@@ -111,9 +111,10 @@
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
 
 Для запуска Firefly III на `g580/victorryakh`
-скопируйте `firefly/firefly.env.example` в `firefly/firefly.env` и `firefly/db.env.example`
-в `firefly/db.env`: задайте разные случайные 32-символьные `APP_KEY` и
-`STATIC_CRON_TOKEN` и одинаковый пароль в `DB_PASSWORD` и `MYSQL_PASSWORD`.
+скопируйте `firefly/firefly.env.example` в `firefly/firefly.env`: задайте разные
+случайные 32-символьные `APP_KEY` и `STATIC_CRON_TOKEN` и заполните `DB_PASSWORD`.
+Compose передаёт один и тот же пароль приложению и MariaDB. `firefly/db.env`
+нужен только для дополнительных настроек MariaDB.
 В `firefly.compose.yml` задан `APP_URL=http://g580.netbird.cloud:8085`;
 при развёртывании на другом хосте укажите его адрес в `environment`.
 Затем из `g580/victorryakh` выполните `docker compose up -d`; cron обращается
@@ -170,6 +171,21 @@ docker compose up -d
 её значение на хосте со значением в Compose перед перезапуском.
 Значение в `environment` имеет приоритет над `env_file`; перенесите свои
 переопределения в Compose и удалите дубликаты из рабочего env.
+
+Перед обновлением с обязательными проверками паролей заполните новые поля
+в рабочих файлах. Для существующей БД укажите пароль, который она уже принимает:
+перезапуск Compose не меняет пароль роли в БД.
+
+| Сервис | Рабочий файл | Что заполнить |
+| --- | --- | --- |
+| Nextcloud | `g580/mediaserver/nextcloud/nextcloud.env` | `NEXTCLOUD_DB_PASSWORD` |
+| Docmost | `lighthouse/aiesecmoscow/docmost/docmost.env` | `DOCMOST_DB_PASSWORD` — пароль из действующего `DATABASE_URL` в исходном виде; строку подключения и `SMTP_PASSWORD` сохраните |
+| NocoDB | `lighthouse/aiesecmoscow/nocodb/nocodb.env` | `NOCODB_DB_PASSWORD` и `NC_ADMIN_PASSWORD` |
+| LiteLLM | `rpi4/victorryakh/litellm/litellm.env` | `LITELLM_DB_PASSWORD` |
+
+Для новых БД Docmost, NocoDB и LiteLLM используйте URL-безопасный пароль,
+например 32 случайных байта в hex: он подставляется в строку подключения.
+При проверке паролей выводите только результат: `docker compose config --quiet`.
 
 ### Первый переход на модульную структуру
 

@@ -2,3 +2,4 @@
 include:
   - path:
     - ./firefly.compose.yml
+    env_file: ./firefly/firefly.env

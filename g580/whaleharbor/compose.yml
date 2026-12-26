@@ -4,3 +4,4 @@ include:
       - ./uptime-kuma.compose.yml
       - ./prometheus.compose.yml
       - ./grafana.compose.yml
+    env_file: ./grafana/grafana.env

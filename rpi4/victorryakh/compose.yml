@@ -6,3 +6,6 @@ include:
       - ./searxng.compose.yml
       - ./crawl4ai.compose.yml
       - ./hindsight.compose.yml
+    env_file:
+      - ./litellm/litellm.env
+      - ./hermes/hermes.env

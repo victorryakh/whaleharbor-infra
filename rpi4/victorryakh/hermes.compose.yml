@@ -14,6 +14,7 @@ services:
       HERMES_UID: "1000"
       HERMES_GID: "1000"
       HERMES_DASHBOARD: "1"
+      HERMES_DASHBOARD_BASIC_AUTH_PASSWORD: "${HERMES_DASHBOARD_BASIC_AUTH_PASSWORD:?HERMES_DASHBOARD_BASIC_AUTH_PASSWORD environment missing}"
       SEARXNG_URL: "http://searxng-core:8080"
       CRAWL4AI_URL: "http://crawl4ai:11235"
       GH_HOSTNAME: "github.com"

@@ -18,6 +18,7 @@ services:
       DATABASE_URL: "postgresql://postgres@planka-db/planka"
       DEFAULT_ADMIN_NAME: "Planka Admin"
       DEFAULT_ADMIN_USERNAME: "admin"
+      DEFAULT_ADMIN_PASSWORD: "${DEFAULT_ADMIN_PASSWORD:?DEFAULT_ADMIN_PASSWORD environment missing}"
     depends_on:
       planka-db:
         condition: service_healthy

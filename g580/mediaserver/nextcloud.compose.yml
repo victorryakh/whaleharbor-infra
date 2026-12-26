@@ -8,7 +8,7 @@ services:
     volumes:
       - ./nextcloud/nextcloud-db:/var/lib/postgresql/18/docker
     environment:
-      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_PASSWORD: "${NEXTCLOUD_DB_PASSWORD:?NEXTCLOUD_DB_PASSWORD environment missing}"
       POSTGRES_DB: "nextcloud"
       POSTGRES_USER: "nextcloud"
     healthcheck:
@@ -30,7 +30,7 @@ services:
       - ./nextcloud/nextcloud-app:/var/www/html
       - ./media:/var/www/media
     environment:
-      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_PASSWORD: "${NEXTCLOUD_DB_PASSWORD:?NEXTCLOUD_DB_PASSWORD environment missing}"
       POSTGRES_DB: "nextcloud"
       POSTGRES_USER: "nextcloud"
       POSTGRES_HOST: "nextcloud-db"

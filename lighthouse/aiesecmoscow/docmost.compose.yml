@@ -15,10 +15,12 @@ services:
     env_file: ./docmost/docmost.env
     environment:
       APP_URL: "https://docs.aiesecmoscow.whaleharbor.net"
+      DATABASE_URL: "${DATABASE_URL:?Docmost DATABASE_URL environment missing}"
       REDIS_URL: "redis://docmost-redis:6379"
       MAIL_DRIVER: "smtp"
       SMTP_HOST: "smtp.yandex.ru"
       SMTP_PORT: "465"
+      SMTP_PASSWORD: "${SMTP_PASSWORD:?SMTP_PASSWORD environment missing}"
       SMTP_SECURE: "true"
       MAIL_FROM_NAME: "Docmost"
 
@@ -33,7 +35,7 @@ services:
     environment:
       POSTGRES_DB: "docmost"
       POSTGRES_USER: "docmost"
-      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_PASSWORD: "${DOCMOST_DB_PASSWORD:?DOCMOST_DB_PASSWORD environment missing}"
     restart: unless-stopped
     volumes:
       - ./docmost/docmost-db:/var/lib/postgresql/data

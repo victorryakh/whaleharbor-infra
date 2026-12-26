@@ -13,6 +13,7 @@ services:
         required: false
       - path: ./hindsight/hindsight-app.env
         required: false
+      - ./hindsight/hindsight.env.required
     environment:
       HINDSIGHT_API_VECTOR_EXTENSION: "scann"
       HINDSIGHT_API_TEXT_SEARCH_EXTENSION: "native"
@@ -28,6 +29,7 @@ services:
     env_file:
       - path: ./hindsight/hindsight.env
         required: false
+      - ./hindsight/hindsight.env.required
     environment:
       POSTGRES_USER: "hindsight"
       POSTGRES_DB: "hindsight"
@@ -46,6 +48,7 @@ services:
     env_file:
       - path: ./hindsight/hindsight.env
         required: false
+      - ./hindsight/hindsight.env.required
     command:
       - bash
       - -ec

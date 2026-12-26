@@ -10,9 +10,9 @@ services:
       nocodb-db:
         condition: service_healthy
     environment:
-      NC_DB: "pg://nocodb-db:5432?u=postgres&p=xxx&d=root_db"
+      NC_DB: "pg://nocodb-db:5432?u=postgres&p=${NOCODB_DB_PASSWORD:?NOCODB_DB_PASSWORD environment missing}&d=root_db"
       NC_ADMIN_EMAIL: "admin@aiesecmoscow.whaleharbor.net"
-      NC_ADMIN_PASSWORD: "xxx"
+      NC_ADMIN_PASSWORD: "${NC_ADMIN_PASSWORD:?NC_ADMIN_PASSWORD environment missing}"
     image: "docker.io/nocodb/nocodb:latest"
     restart: unless-stopped
     volumes:
@@ -22,7 +22,7 @@ services:
   nocodb-db:
     environment:
       POSTGRES_DB: "root_db"
-      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_PASSWORD: "${NOCODB_DB_PASSWORD:?NOCODB_DB_PASSWORD environment missing}"
       POSTGRES_USER: "postgres"
     healthcheck:
       interval: 10s

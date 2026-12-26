@@ -30,10 +30,12 @@ if [[ "$mode" == --examples ]]; then
     trap 'rm -rf -- "$snapshot"' EXIT
     git checkout-index --all --prefix="$snapshot/"
     while IFS= read -r -d '' example; do
-        cp -- "$snapshot/$example" "$snapshot/${example%.example}"
+        # Only the validation snapshot gets dummy passwords; templates remain empty.
+        sed -E 's/^([A-Z_]*PASSWORD)=\s*$/\1=compose-validation-only/' \
+            "$snapshot/$example" > "$snapshot/${example%.example}"
     done < <(git ls-files -z -- '*.env.example')
     cd "$snapshot"
-    compose=(env -i "PATH=$PATH" "HOME=$HOME" "DOCKER_CONFIG=${DOCKER_CONFIG:-$HOME/.docker}" docker compose)
+    compose=(env -i "PATH=$PATH" "HOME=$HOME" "DOCKER_CONFIG=${DOCKER_CONFIG:-$HOME/.docker}" docker compose --profile '*')
 fi
 
 fail=0
