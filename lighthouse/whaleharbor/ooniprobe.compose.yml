@@ -5,9 +5,9 @@ services:
     volumes:
       - ./ooniprobe/ooniprobe:/config
     environment:
-      informed_consent: true
-      upload_results: true
-      websites_max_runtime: 0
-      websites_enabled_category_codes: null
-      sleep: true
+      informed_consent: "true"
+      upload_results: "true"
+      websites_max_runtime: "0"
+      websites_enabled_category_codes: "${websites_enabled_category_codes-null}"
+      sleep: "true"
     restart: unless-stopped

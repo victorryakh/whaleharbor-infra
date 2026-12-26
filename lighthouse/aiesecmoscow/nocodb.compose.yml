@@ -21,9 +21,9 @@ services:
       - entrypoint_default
   nocodb-db:
     environment:
-      POSTGRES_DB: root_db
-      POSTGRES_PASSWORD: xxx
-      POSTGRES_USER: postgres
+      POSTGRES_DB: "root_db"
+      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_USER: "postgres"
     healthcheck:
       interval: 10s
       retries: 10

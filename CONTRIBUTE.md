@@ -44,7 +44,7 @@
 - **Начало файла — `---`.** Маркер YAML-документа должен стоять с первой строки.
 - **Без `container_name:` и `hostname:`** в compose-файлах.
 - **Без `version:`** в compose-файлах (поле устарело в Compose v2).
-- **`environment:` — только [YAML mapping](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/).** Используйте `ИМЯ: "значение"`. Все значения заключайте в кавычки, включая числа, логические значения, пустые строки и выражения `${...}`:
+- **`environment:` — только [YAML mapping](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/).** Используйте `ИМЯ: "значение"`. Все значения заключайте в двойные кавычки, включая числа, логические значения, пустые строки и выражения `${...}`:
   ```yaml
   environment:
     APP_PORT: "8080"
@@ -198,7 +198,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 Установите хуки командой `pre-commit install`. Конфигурация находится в `.pre-commit-config.yaml`.
 
-- `check-compose-style` проверяет маркер `---` и запрещённые ключи в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
+- `check-compose-style` проверяет маркер `---`, запрещённые ключи и оформление `environment` в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
 - `./scripts/validate-compose.sh` собирает конфигурацию всех тенантов и самостоятельных файлов `common/` через `docker compose config --quiet`. По умолчанию он проверяет временную копию файлов из индекса Git, создавая env из шаблонов. Добавьте проверяемые изменения в индекс перед запуском. Режим `--worktree` использует рабочие env и требует их для всех стеков; для одного тенанта достаточно выполнить `docker compose config --quiet` в его каталоге.
   ```bash
   ./scripts/validate-compose.sh

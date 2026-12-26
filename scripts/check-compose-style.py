@@ -10,6 +10,47 @@ from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 
 FORBIDDEN_KEYS = {"container_name", "hostname", "version"}
 DOCUMENT_START = re.compile(r"^---(?:[ \t\n]|$)")
+MERGE_TAG = "tag:yaml.org,2002:merge"
+
+
+def mapping_entries(node):
+    """Yield entries from a mapping and from its YAML merge sources."""
+    pending = [node]
+    seen = set()
+    while pending:
+        mapping = pending.pop()
+        if not isinstance(mapping, MappingNode) or mapping in seen:
+            continue
+        seen.add(mapping)
+        for key, value in mapping.value:
+            if key.tag != MERGE_TAG:
+                yield key, value
+            elif isinstance(value, SequenceNode):
+                pending.extend(value.value)
+            else:
+                pending.append(value)
+
+
+def check_environment(path, document):
+    checked = set()
+    for key, services in mapping_entries(document):
+        if not isinstance(key, ScalarNode) or key.value != "services":
+            continue
+        for _, service in mapping_entries(services):
+            for field, environment in mapping_entries(service):
+                if not isinstance(field, ScalarNode) or field.value != "environment":
+                    continue
+                if field in checked:
+                    continue
+                checked.add(field)
+                if not isinstance(environment, MappingNode):
+                    line = field.start_mark.line + 1
+                    yield f"{path}:{line}: `environment` должен быть YAML mapping (`ИМЯ: \"значение\"`)"
+                    continue
+                for name, value in mapping_entries(environment):
+                    if not isinstance(value, ScalarNode) or value.style != '"':
+                        line = name.start_mark.line + 1
+                        yield f"{path}:{line}: значения `environment` должны быть строками в двойных кавычках"
 
 
 def check_file(path):
@@ -17,7 +58,10 @@ def check_file(path):
     if not DOCUMENT_START.match(source):
         yield f"{path}:1: файл должен начинаться с `---`"
 
-    pending = [yaml.compose(source, Loader=yaml.SafeLoader)]
+    document = yaml.compose(source, Loader=yaml.SafeLoader)
+    yield from check_environment(path, document)
+
+    pending = [document]
     seen = set()
     while pending:
         node = pending.pop()

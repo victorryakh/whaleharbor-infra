@@ -8,9 +8,9 @@ services:
     volumes:
       - ./nextcloud/nextcloud-db:/var/lib/postgresql/18/docker
     environment:
-      - POSTGRES_PASSWORD=xxx
-      - POSTGRES_DB=nextcloud
-      - POSTGRES_USER=nextcloud
+      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_DB: "nextcloud"
+      POSTGRES_USER: "nextcloud"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U nextcloud"]
       timeout: 5s
@@ -30,7 +30,7 @@ services:
       - ./nextcloud/nextcloud-app:/var/www/html
       - ./media:/var/www/media
     environment:
-      - POSTGRES_PASSWORD=xxx
-      - POSTGRES_DB=nextcloud
-      - POSTGRES_USER=nextcloud
-      - POSTGRES_HOST=nextcloud-db
+      POSTGRES_PASSWORD: "xxx"
+      POSTGRES_DB: "nextcloud"
+      POSTGRES_USER: "nextcloud"
+      POSTGRES_HOST: "nextcloud-db"
