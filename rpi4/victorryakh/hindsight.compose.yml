@@ -14,8 +14,9 @@ services:
       - path: ./hindsight/hindsight-app.env
         required: false
     environment:
-      HINDSIGHT_API_VECTOR_EXTENSION: scann
-      HINDSIGHT_API_TEXT_SEARCH_EXTENSION: native
+      HINDSIGHT_API_VECTOR_EXTENSION: "scann"
+      HINDSIGHT_API_TEXT_SEARCH_EXTENSION: "native"
+      HINDSIGHT_API_LLM_PROVIDER: "openai"
     depends_on:
       hindsight-init:
         condition: service_completed_successfully
@@ -27,6 +28,9 @@ services:
     env_file:
       - path: ./hindsight/hindsight.env
         required: false
+    environment:
+      POSTGRES_USER: "hindsight"
+      POSTGRES_DB: "hindsight"
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hindsight", "-d", "hindsight"]
       interval: 10s

@@ -44,6 +44,14 @@
 - **Начало файла — `---`.** Маркер YAML-документа должен стоять с первой строки.
 - **Без `container_name:` и `hostname:`** в compose-файлах.
 - **Без `version:`** в compose-файлах (поле устарело в Compose v2).
+- **`environment:` — только [YAML mapping](https://docs.docker.com/compose/how-tos/environment-variables/set-environment-variables/).** Используйте `ИМЯ: "значение"`. Все значения заключайте в кавычки, включая числа, логические значения, пустые строки и выражения `${...}`:
+  ```yaml
+  environment:
+    APP_PORT: "8080"
+    FEATURE_ENABLED: "true"
+    APP_LABEL: ""
+    LOG_LEVEL: "${LOG_LEVEL:-info}"
+  ```
 - **`include:` — форма с `path:`.** Модули с межмодульными зависимостями указывайте в одном списке:
   ```yaml
   include:
@@ -168,6 +176,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ## 6. Секреты и `.gitignore`
 
+- Храните постоянные нечувствительные настройки сервиса в `environment:` его Compose-файла. В рабочих env оставляйте секреты и параметры развёртывания, для которых нет общего значения.
 - Храните рабочий env и шаблон в каталоге проекта. Например, в `planka.compose.yml` укажите `env_file: ./planka/planka.env` и добавьте `planka/planka.env.example` в Git. При развёртывании скопируйте шаблон в том же каталоге, убрав суффикс `.example`, и заполните значения.
 - Корневой `.gitignore` исключает `.env` и `*.env` во всём репозитории и оставляет `*.env.example` доступными Git.
 - Bind mounts с локальными данными кладите в `<project>/<service>/` и добавляйте точные пути в корневой `.gitignore`. Например, данные БД Planka находятся в `lighthouse/aiesecmoscow/planka/planka-db/`, сертификаты Traefik — в `lighthouse/entrypoint/traefik/traefik/`. Отслеживаемый файл конфигурации или скрипт можно монтировать прямо из каталога проекта.

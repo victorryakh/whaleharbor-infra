@@ -9,12 +9,14 @@ services:
       searxng-core:
         condition: service_started
     environment:
-      - PUID=1000
-      - PGID=1000
-      - HERMES_UID=1000
-      - HERMES_GID=1000
-      - HERMES_DASHBOARD=1
-      - SEARXNG_URL=http://searxng-core:8080
+      PUID: "1000"
+      PGID: "1000"
+      HERMES_UID: "1000"
+      HERMES_GID: "1000"
+      HERMES_DASHBOARD: "1"
+      SEARXNG_URL: "http://searxng-core:8080"
+      CRAWL4AI_URL: "http://crawl4ai:11235"
+      GH_HOSTNAME: "github.com"
     extra_hosts:
       - "host.docker.internal:host-gateway"
     ports:

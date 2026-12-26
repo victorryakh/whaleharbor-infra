@@ -113,8 +113,9 @@
 Для запуска Firefly III на `g580/victorryakh`
 скопируйте `firefly/firefly.env.example` в `firefly/firefly.env` и `firefly/db.env.example`
 в `firefly/db.env`: задайте разные случайные 32-символьные `APP_KEY` и
-`STATIC_CRON_TOKEN`, одинаковый пароль в `DB_PASSWORD` и `MYSQL_PASSWORD`,
-а `APP_URL` замените на адрес, по которому будете открывать сервис (`:8085`).
+`STATIC_CRON_TOKEN` и одинаковый пароль в `DB_PASSWORD` и `MYSQL_PASSWORD`.
+В `firefly.compose.yml` задан `APP_URL=http://g580.netbird.cloud:8085`;
+при развёртывании на другом хосте укажите его адрес в `environment`.
 Затем из `g580/victorryakh` выполните `docker compose up -d`; cron обращается
 к приложению ежедневно в 03:00 по времени контейнера.
 
@@ -165,6 +166,11 @@ docker compose pull
 docker compose up -d
 ```
 
+Если обновление переносит настройку из рабочего env в `environment`, сравните
+её значение на хосте со значением в Compose перед перезапуском.
+Значение в `environment` имеет приоритет над `env_file`; перенесите свои
+переопределения в Compose и удалите дубликаты из рабочего env.
+
 ### Первый переход на модульную структуру
 
 1. На старой версии проверьте имя действующего Compose-проекта и реальные источники bind mounts. Особенно это важно для Vaultwarden на `rpi3`, который запускался из отдельного файла, и для каталогов, заданных через env, симлинки или точки монтирования.
@@ -193,7 +199,7 @@ docker compose up -d
 
 #### `g580`: перенос выполнен 2026-12-11
 
-`/opt/infra` обновлён с `72eadd2` до `1a0fd67` через Git bundle. Immich и Homebox переведены из отдельных проектов в `g580/aiesecmoscow`; `mediaserver` и `whaleharbor` сохранили имена проектов. Все 12 контейнеров этих трёх тенантов работают из корневых `compose.yml` на прежних образах. Firefly не развёрнут, рабочих env на хосте нет: обновляйте три работающих тенанта по отдельности.
+`/opt/infra` обновлён с `72eadd2` до `1a0fd67` через Git bundle. Immich и Homebox переведены из отдельных проектов в `g580/aiesecmoscow`; `mediaserver` и `whaleharbor` сохранили имена проектов. Все 12 контейнеров этих трёх тенантов работают из корневых `compose.yml` на прежних образах. Firefly на момент этого переноса ещё не был развёрнут.
 
 Homebox использует заполненную базу `/opt/infra/g580/aiesecmoscow/homebox/homebox/` с 5 пользователями, 4 группами и 162 вложениями. Пустая база из `/opt/whaleharbor` сохранена отдельно. Фото Immich остались на `/mnt/sdc3/aiesecmoscow/photos`, общий каталог `mediaserver/media/` остался на месте. Данные Valkey для Immich перенесены в новый том.
 

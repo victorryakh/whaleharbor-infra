@@ -13,6 +13,14 @@ services:
       docmost-redis:
         condition: service_started
     env_file: ./docmost/docmost.env
+    environment:
+      APP_URL: "https://docs.aiesecmoscow.whaleharbor.net"
+      REDIS_URL: "redis://docmost-redis:6379"
+      MAIL_DRIVER: "smtp"
+      SMTP_HOST: "smtp.yandex.ru"
+      SMTP_PORT: "465"
+      SMTP_SECURE: "true"
+      MAIL_FROM_NAME: "Docmost"
 
     restart: unless-stopped
     volumes:
