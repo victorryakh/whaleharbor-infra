@@ -1,7 +1,7 @@
 ---
 services:
   yggdrasil:
-    image: ghcr.io/yggdrasil-network/yggdrasil-go:v0.5.14
+    image: ghcr.io/yggdrasil-network/yggdrasil-go:v0.5.14@sha256:4336038d411245817006f5d1007f6d806f21144c5249592ecc208d89bd1e13c7
     volumes:
       - ./yggdrasil/entrypoint.sh:/entrypoint.sh:ro
       - ./yggdrasil/yggdrasil:/var/lib/yggdrasil

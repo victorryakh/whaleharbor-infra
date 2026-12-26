@@ -1,7 +1,7 @@
 ---
 services:
   app:
-    image: fireflyiii/core:latest
+    image: fireflyiii/core:version-6.7.17@sha256:a779d12146e5fdbaa86e6a29aa1cec07b441252fc957c2dd18bb7be3c4b4e75d
     stop_signal: SIGINT
     restart: unless-stopped
     volumes:
@@ -20,7 +20,8 @@ services:
     depends_on:
       - db
   db:
-    image: mariadb:lts
+    # Image metadata: MariaDB 12.3.4; the current 12.3.4 tag has a different digest.
+    image: mariadb@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     restart: unless-stopped
     env_file:
       - path: ./firefly/db.env
@@ -33,7 +34,7 @@ services:
     volumes:
       - ./firefly/db:/var/lib/mysql
   cron:
-    image: alpine:3
+    image: alpine:3@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     restart: unless-stopped
     init: true
     env_file: ./firefly/firefly.env

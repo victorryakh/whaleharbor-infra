@@ -1,7 +1,7 @@
 ---
 services:
   nextcloud-db:
-    image: docker.io/postgres:18
+    image: docker.io/postgres:18@sha256:1d288494853e244e7a78d87b3526e650e5221c622f9768ecac9313d0874a9c39
     restart: unless-stopped
     ports:
       - 5433:5432
@@ -17,7 +17,8 @@ services:
       retries: 5
 
   nextcloud-app:
-    image: docker.io/nextcloud:latest
+    # NEXTCLOUD_VERSION=31.0.9 in this image; the current 31.0.9 tag has a different digest.
+    image: docker.io/nextcloud@sha256:11f158050216614d585886600445e0a1b75ee224d6a6dddc5eba996cc9499fa6
     restart: unless-stopped
     depends_on:
       nextcloud-db:

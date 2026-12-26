@@ -1,7 +1,7 @@
 ---
 services:
   searxng-core:
-    image: docker.io/searxng/searxng:${SEARXNG_VERSION:-latest}
+    image: docker.io/searxng/searxng:2026.10.2-26b90797e@sha256:d4c2726944b38e71434ee31cb95047f5acf8acae9a06f7ad586b28cc9d4ebfd1
     restart: unless-stopped
     ports:
       - "8080:8080"
@@ -13,7 +13,7 @@ services:
       GRANIAN_HOST: "0.0.0.0"
 
   searxng-valkey:
-    image: docker.io/valkey/valkey:9-alpine
+    image: docker.io/valkey/valkey:9-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
     command: valkey-server --save 30 1 --loglevel warning --bind 0.0.0.0
     restart: unless-stopped
     volumes:

@@ -6,7 +6,7 @@ services:
       - "traefik.http.routers.docmost.rule=Host(`docs.aiesecmoscow.whaleharbor.net`)"
       - "traefik.http.routers.docmost.entrypoints=websecure"
       - "traefik.http.routers.docmost.tls.certresolver=myresolver"
-    image: docker.io/docmost/docmost:0.80.0
+    image: docker.io/docmost/docmost:0.80.0@sha256:ada7917ce46fcff62d21f6dcd0692c73309a44a91a6e6869806f23f9c3b694d6
     depends_on:
       docmost-db:
         condition: service_healthy
@@ -31,7 +31,7 @@ services:
       - entrypoint_default
 
   docmost-db:
-    image: docker.io/postgres:16-alpine
+    image: docker.io/postgres:16-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
     environment:
       POSTGRES_DB: "docmost"
       POSTGRES_USER: "docmost"
@@ -48,7 +48,7 @@ services:
       - entrypoint_default
 
   docmost-redis:
-    image: docker.io/redis:7.2-alpine
+    image: docker.io/redis:7.2-alpine@sha256:5f8bafd0669a697ee564ad825c2a63e6b60b0a67c02b0089f8a250051ab6fe85
     restart: unless-stopped
     volumes:
       - ./docmost/docmost-redis:/data

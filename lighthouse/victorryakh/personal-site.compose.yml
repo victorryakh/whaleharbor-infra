@@ -6,7 +6,8 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.rule=Host(`victorryakh.name`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}.tls.certresolver=myresolver"
-    image: docker.io/caddy:latest
+    # CADDY_VERSION=v2.10.2 in this image; the current 2.10.2 tag has a different digest.
+    image: docker.io/caddy@sha256:f20f80e1fb627294fb84b8515b7593aff8018c840f1396dc942a50ed0c2db648
     restart: unless-stopped
     configs:
       - source: caddyfile

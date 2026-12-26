@@ -170,7 +170,22 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ### Pin образа
 
-- Избегать `:latest`, если есть стабильная версия.
+- Все `services.*.image` и внешние образы в Dockerfile (`FROM`, `COPY --from`) обязаны содержать **буквальный `@sha256:` с 64 строчными hex-символами**. Допустимы `repository@sha256:…` и `repository:version@sha256:…`. Тег без digest запрещён, даже точный `1.2.3`: издатель может его перезаписать.
+- Для читаемости добавляйте подтверждённый версионный тег перед digest. Если тега нет или он не начинается с цифры, `v<цифра>` либо `version-<цифра>` (например, `latest`, `main`, `lts`), hook выдаёт **WARNING**, но разрешает коммит при корректном digest. Предупреждения видны и при успешной проверке. Соответствие тега digest проверяйте через registry при обновлении; hook этого не проверяет.
+- Переменные в ссылках на образы запрещены, включая `${VERSION}` и `${DIGEST}`. Обновление образа — изменение закреплённого digest в Git. Это относится и к сервисам под отключёнными профилями.
+- Для работающего контейнера получите `.Image` через `docker inspect`, затем `RepoDigests` через `docker image inspect` **по этому ID**, а не по текущему тегу. В Compose записывается соответствующий репозиторию **RepoDigest**, не image ID. Для нового образа digest можно получить через `docker buildx imagetools inspect repository:tag`.
+- Для общих образов на разных архитектурах используйте digest multi-platform index, содержащего нужные платформы. При миграции сверяйте его с образами на каждом хосте.
+- Сервисы только с `build:` допустимы; их Dockerfile тоже проверяется. `FROM scratch` и ссылки на стадии сборки не требуют digest. `dockerfile_inline` проверяется; heredoc в Dockerfile пока отклоняется как неподдерживаемый синтаксис.
+- Проверка работает без сети и проверяет форму ссылки, а не наличие образа в registry. Она не делает воспроизводимыми незакреплённые пакеты и загрузки внутри `RUN`.
+
+#### Источники digest при миграции 2026-12-27
+
+- Запущенные контейнеры на `g580`, `lighthouse`, `rpi3`, `rpi4`: `RepoDigests` образов по ID контейнеров. Общий `node-exporter` имеет один RepoDigest на `g580`, `lighthouse` и `rpi4`; Snowflake сверён на `lighthouse`.
+- Остановленные контейнеры: LiteLLM и его Postgres на `rpi4`.
+- Локальный кэш без контейнеров: RustDesk и оба Syncthing на `lighthouse`; закомментированные Ollama/MCPHub в `hermes.compose.yml` — кэш `rpi4`.
+- Registry по существующему тегу: `common/{sing-box,netbird,ollama,urnetwork}.compose.yml`, Yggdrasil, Hindsight и AlloyDB Omni. Для Sing-box без тега использован `latest`, затем записан digest.
+- Базовый образ Hermes `v0.22.2` закреплён по registry: работающий Hermes собран локально, его digest не является digest базового образа. Соответствие базы работающей сборке не установлено.
+- Версионные теги восстановлены там, где registry подтвердил совпадение digest. У Caddy, Nextcloud, Nginx и MariaDB версия установлена по метаданным образа, но текущий версионный тег указывает на другой digest: версия записана комментарием. У OONIProbe, NocoDB, LiteLLM и закомментированного Ollama подтверждённый версионный тег не установлен.
 
 ---
 
@@ -201,6 +216,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 Установите хуки командой `pre-commit install`. Конфигурация находится в `.pre-commit-config.yaml`.
 
 - `check-compose-style` проверяет маркер `---`, запрещённые ключи и оформление `environment` в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
+- `check-image-digests` на каждом коммите проверяет все отслеживаемые YAML-файлы с `services:` и файлы `Dockerfile`, `Dockerfile.*`, `*.dockerfile`. Та же проверка и её регрессионные тесты запускаются в CI. Локально: `python scripts/check-image-digests.py` (нужен PyYAML). Для отдельных файлов передайте пути аргументами. Код `1` блокирует коммит при ошибке, код `0` допускает warnings. Подробности и границы проверки — в docstring `scripts/check-image-digests.py`; тесты: `python -m unittest discover -s scripts -p 'test_image_digests.py'`.
 - `./scripts/validate-compose.sh` собирает конфигурацию всех тенантов и самостоятельных файлов `common/` через `docker compose config --quiet`. По умолчанию он проверяет временную копию файлов из индекса Git со всеми профилями и заполняет пустые пароли тестовыми значениями только в этой копии. Добавьте проверяемые изменения в индекс перед запуском. Режим `--worktree` использует рабочие env; для одного тенанта достаточно выполнить `docker compose config --quiet` в его каталоге.
   ```bash
   ./scripts/validate-compose.sh

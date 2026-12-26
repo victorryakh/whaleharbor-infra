@@ -11,7 +11,7 @@ name: net-whaleharbor-snowflake
 # newer registry is containers.torproject.org/tpo/anti-censorship/pluggable-transports/snowflake.
 services:
   snowflake-proxy:
-    image: docker.io/thetorproject/snowflake-proxy:v2.15.4
+    image: docker.io/thetorproject/snowflake-proxy:v2.15.4@sha256:7d442bc13392fd3f4ab67ff7c457773ccfc4996e25f14c67081b9375c690e367
     # host network intentional: proxy advertises real host addresses in its WebRTC ICE host candidates; behind a bridge network clients could not connect to it
     network_mode: host
     restart: unless-stopped

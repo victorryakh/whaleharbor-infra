@@ -1,7 +1,7 @@
 ---
 services:
   strelaysrv:
-    image: docker.io/syncthing/relaysrv:2.0.14
+    image: docker.io/syncthing/relaysrv:2.0.14@sha256:99937b632c94e8053b61f1a8150624af1857320ba5f44bb61e042a9d2552ca11
     ports:
       - 22067:22067
       - 22070:22070
@@ -13,7 +13,7 @@ services:
     volumes:
       - ./syncthing/strelaysrv:/var/strelaysrv
   stdiscosrv:
-    image: docker.io/syncthing/discosrv:2.0.14
+    image: docker.io/syncthing/discosrv:2.0.14@sha256:3da9724510f334f69175c649492a053838102e326b55e435622172736f0e371c
     ports:
       - 8443:8443
     command:

@@ -29,5 +29,10 @@ jobs:
           git ls-files -z -- ':(glob)**/compose.yml' ':(glob)**/*.compose.yml' \
             | xargs -0 "$python" scripts/check-compose-style.py
           "$python" scripts/check-compose-structure.py
+      - name: Check image digests
+        run: |
+          python="$RUNNER_TEMP/compose-venv/bin/python"
+          "$python" scripts/check-image-digests.py
+          "$python" -m unittest discover -s scripts -p 'test_image_digests.py'
       - name: Validate Compose entry points with example env files
         run: ./scripts/validate-compose.sh

@@ -47,7 +47,7 @@ name: net-whaleharbor-urnetwork
 #   docker rm -f urnetwork-provider
 services:
   urnetwork-provider:
-    image: docker.io/bringyour/community-provider:2026.11.19-1103608200
+    image: docker.io/bringyour/community-provider:2026.11.19-1103608200@sha256:f790cd2868476d0e1dc738dab73575c2d00a002fce21724c9aa7369569f5186e
     restart: unless-stopped
     command:
       - provide
