@@ -1,0 +1,56 @@
+---
+services:
+  hindsight-app:
+    image: images.hindsight.ai/hindsight:1.4.1
+    profiles: [hindsight]
+    restart: unless-stopped
+    stop_grace_period: 75s
+    ports:
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9999:9999"
+    env_file:
+      - path: ./hindsight/hindsight.env
+        required: false
+      - path: ./hindsight/hindsight-app.env
+        required: false
+    environment:
+      HINDSIGHT_API_VECTOR_EXTENSION: scann
+      HINDSIGHT_API_TEXT_SEARCH_EXTENSION: native
+    depends_on:
+      hindsight-init:
+        condition: service_completed_successfully
+
+  hindsight-db:
+    image: google/alloydbomni:17.10.0
+    profiles: [hindsight]
+    restart: unless-stopped
+    env_file:
+      - path: ./hindsight/hindsight.env
+        required: false
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "hindsight", "-d", "hindsight"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    volumes:
+      - ./hindsight/hindsight-db:/var/lib/postgresql/data
+
+  hindsight-init:
+    image: google/alloydbomni:17.10.0
+    profiles: [hindsight]
+    restart: "no"
+    env_file:
+      - path: ./hindsight/hindsight.env
+        required: false
+    command:
+      - bash
+      - -ec
+      - |
+        PGPASSWORD="$${POSTGRES_PASSWORD}" exec psql \
+          --host=hindsight-db --username=hindsight --dbname=hindsight \
+          --set=ON_ERROR_STOP=1 \
+          --command='CREATE EXTENSION IF NOT EXISTS vector;' \
+          --command='CREATE EXTENSION IF NOT EXISTS alloydb_scann CASCADE;'
+    depends_on:
+      hindsight-db:
+        condition: service_healthy

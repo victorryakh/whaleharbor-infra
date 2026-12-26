@@ -41,7 +41,7 @@
 ├── rpi3/
 │   └── whaleharbor/         # Vaultwarden, ngIRCd
 └── rpi4/                    # домашний мини-сервер — эксперименты/AI
-    ├── victorryakh/         # hermes, searxng + valkey, crawl4ai, litellm + postgres
+    ├── victorryakh/         # hermes, searxng + valkey, crawl4ai, litellm + postgres, hindsight + alloydb
     └── whaleharbor/         # webdav для superproductivity (сервер синхронизации Super Productivity)
 ```
 
@@ -105,6 +105,7 @@
 | rpi4 | victorryakh | SearXNG + Valkey | LAN | `:8080` |
 | rpi4 | victorryakh | Crawl4AI | LAN | `:11235` |
 | rpi4 | victorryakh | LiteLLM + Postgres (остановлены) | LAN при запуске | `:4000` |
+| rpi4 | victorryakh | Hindsight + AlloyDB Omni (ScaNN) | loopback на `rpi4` | API `127.0.0.1:8888`, UI `127.0.0.1:9999` |
 | common | whaleharbor | Snowflake proxy (Tor anti-censorship) | host net | без входящего порта — клиенты приходят через broker |
 | common | whaleharbor | URnetwork provider | extender | `:443/tcp`, `:443/udp`, `:4053/udp` |
 | rpi4 | whaleharbor | webdav (сервер синхронизации Super Productivity) | LAN | `:2345` |
@@ -116,6 +117,13 @@
 а `APP_URL` замените на адрес, по которому будете открывать сервис (`:8085`).
 Затем из `g580/victorryakh` выполните `docker compose up -d`; cron обращается
 к приложению ежедневно в 03:00 по времени контейнера.
+
+Для запуска Hindsight в `rpi4/victorryakh` скопируйте оба шаблона из `hindsight/`
+в файлы без суффикса `.example`. Задайте пароль БД в `hindsight.env`
+(`openssl rand -hex 32`), ключ и имя модели LLM в `hindsight-app.env`. Затем выполните
+`docker compose up -d hindsight-app`. При запуске всего тенанта включите профиль
+`hindsight` через `docker compose --profile hindsight up -d`. Из контейнеров
+этого тенанта API доступен по `http://hindsight-app:8888`.
 
 Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`, `kuma`, `grafana`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 

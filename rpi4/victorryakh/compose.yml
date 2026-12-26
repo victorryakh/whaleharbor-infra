@@ -5,3 +5,4 @@ include:
       - ./hermes.compose.yml
       - ./searxng.compose.yml
       - ./crawl4ai.compose.yml
+      - ./hindsight.compose.yml
