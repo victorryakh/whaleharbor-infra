@@ -127,6 +127,17 @@ Compose передаёт один и тот же пароль приложени
 `hindsight` через `docker compose --profile hindsight up -d`. Из контейнеров
 этого тенанта API доступен по `http://hindsight-app:8888`.
 
+Для запуска Crawl4AI скопируйте `rpi4/victorryakh/crawl4ai/crawl4ai.env.example`
+в `crawl4ai.env` в том же каталоге, задайте случайный `CRAWL4AI_API_TOKEN`
+и установите права `0600` на файл. Клиенты передают токен в заголовке
+`Authorization: Bearer <токен>`.
+
+Для запуска LiteLLM скопируйте `rpi4/victorryakh/litellm/litellm.env.example`
+в `litellm.env` в том же каталоге, задайте ключи и URL-безопасный пароль БД
+и установите права `0600` на файл. На существующей базе меняйте пароль роли
+PostgreSQL вместе с `LITELLM_DB_PASSWORD`; сохраните действующий
+`LITELLM_SALT_KEY`, чтобы не потерять доступ к сохранённым ключам провайдеров.
+
 Cross-host маршруты (`immich`, `homebox`, `vaultwarden`, `hermes`, `kuma`, `grafana`) описаны статически в `lighthouse/entrypoint/traefik.compose.yml` — Traefik подхватывает их через `--providers.file.directory=/config/dynamic`.
 
 ## Домены и TLS
