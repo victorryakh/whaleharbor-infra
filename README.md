@@ -314,6 +314,15 @@ GitHub Actions проверяет структуру репозитория и �
 - Пути к вольюмам с данными (Postgres, SQLite, фото, конфиги) исключены корневым `.gitignore`.
 - ACME-сертификаты Traefik лежат в `lighthouse/entrypoint/traefik/traefik/` (исключено).
 
+## Состав и уязвимости контейнеров
+
+[Container SBOM](./scripts/sbom/README.md) формирует перечень пакетов по закреплённым
+образам из Compose в форматах Syft JSON и CycloneDX. [Container vulnerabilities](./scripts/vulnerabilities/README.md)
+проверяет готовый снимок через Grype. В GitHub Actions доступны сводки и артефакты за 30 дней.
+
+Покрытие относится к декларациям Git. Локальные сборки и неподключённые модули
+перечислены отдельно. Проверка известных уязвимостей не определяет наличие вредоносного ПО.
+
 ## Известные ограничения и TODO
 
 2. `hub-redirect.compose.yml` обслуживает `hub.aiesecmoscow.ru`, которого нет в SAN-листе Traefik. Либо добавить домен в DNS-зону и SAN, либо задокументировать ограничение.

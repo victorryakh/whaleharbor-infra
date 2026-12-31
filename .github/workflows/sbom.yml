@@ -1,0 +1,66 @@
+---
+name: Container SBOM
+
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**/compose.yml'
+      - '**/*.compose.yml'
+      - 'scripts/sbom/**'
+      - '.github/workflows/sbom.yml'
+  schedule:
+    - cron: '17 1 * * 1'
+
+permissions:
+  contents: read
+
+env:
+  SYFT_CHECK_FOR_APP_UPDATE: 'false'
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/sbom/requirements.txt
+      - run: python scripts/sbom/discover.py > /dev/null
+      - run: python -m unittest discover -s scripts/sbom/tests
+
+  sbom:
+    needs: test
+    if: >-
+      github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r scripts/sbom/requirements.txt
+      - name: Install syft 1.58.0
+        run: |
+          curl -fsSL --retry 3 https://github.com/anchore/syft/releases/download/v1.58.0/syft_1.58.0_linux_amd64.tar.gz -o "$RUNNER_TEMP/syft.tgz"
+          echo "8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8  $RUNNER_TEMP/syft.tgz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/syft.tgz" -C "$RUNNER_TEMP" syft
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: python scripts/sbom/generate.py sbom
+      - if: always() && hashFiles('sbom/summary.md') != ''
+        run: cat sbom/summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: sbom
+          path: sbom/
+          retention-days: 30
+          if-no-files-found: error
