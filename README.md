@@ -1,5 +1,7 @@
 # net.whaleharbor / infra
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/victorryakh/whaleharbor-infra)
+
 Данный репозиторий содержит основные сервисы homelab сети Whaleharbor. Это единая точка правды для контейнерных стеков на `lighthouse`, `g580`, `rpi3` и `rpi4`. Каждый сервис декларативно описан в Git и поднимается локально через `docker compose`.
 
 Просьба перед редактированием ознакомиться с [`./CONTRIBUTE.md`](./CONTRIBUTE.md).
