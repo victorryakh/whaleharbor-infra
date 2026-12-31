@@ -49,9 +49,7 @@ common/urnetwork
 /lighthouse/aiesecmoscow/nocodb/db-data/
 /lighthouse/aiesecmoscow/planka/app-data/
 /lighthouse/aiesecmoscow/planka/db-data/
-/lighthouse/aiesecmoscow/docmost/app-data/
-/lighthouse/aiesecmoscow/docmost/db-data/
-/lighthouse/aiesecmoscow/docmost/redis-data/
+/lighthouse/aiesecmoscow/docmost/
 /lighthouse/victorryakh/static/
 /lighthouse/whaleharbor/autossh
 /lighthouse/whaleharbor/rustdesk/data
@@ -65,9 +63,6 @@ common/urnetwork
 /lighthouse/whaleharbor/yggdrasil/**/data/
 /lighthouse/whaleharbor/yggdrasil/yggdrasil/
 
-/lighthouse/aiesecmoscow/docmost/docmost-app/
-/lighthouse/aiesecmoscow/docmost/docmost-db/
-/lighthouse/aiesecmoscow/docmost/docmost-redis/
 /lighthouse/aiesecmoscow/nocodb/nocodb-app/
 /lighthouse/aiesecmoscow/nocodb/nocodb-db/
 /lighthouse/aiesecmoscow/planka/planka-app/

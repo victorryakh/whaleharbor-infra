@@ -2,12 +2,10 @@
 include:
   - path:
     - ./planka.compose.yml
-    - ./docmost.compose.yml
     - ./nocodb.compose.yml
     - ./hub-redirect.compose.yml
     env_file:
       - ./planka/planka.env
-      - ./docmost/docmost.env
       - ./nocodb/nocodb.env
 networks:
   entrypoint_default:

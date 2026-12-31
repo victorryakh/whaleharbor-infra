@@ -32,7 +32,7 @@
 │   ├── entrypoint/          # Traefik v3.3 + ACME/Cloudflare
 │   ├── whaleharbor/         # сайт, syncthing relay/discovery, rustdesk, yggdrasil
 │   ├── victorryakh/         # личная страница victorryakh.name
-│   └── aiesecmoscow/        # planka, docmost, nocodb, hub-redirect
+│   └── aiesecmoscow/        # planka, nocodb, hub-redirect
 ├── g580/                    # домашний «metal»-хост — тяжёлые/ёмкие сервисы
 │   ├── aiesecmoscow/        # immich, homebox
 │   ├── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
@@ -88,7 +88,6 @@
 | lighthouse | victorryakh | Caddy + `personal-site/caddy/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | NocoDB + Postgres | public | `nocodb.aiesecmoscow.whaleharbor.net` |
-| lighthouse | aiesecmoscow | Docmost + Postgres + Redis | public | `docs.aiesecmoscow.whaleharbor.net` |
 | lighthouse | aiesecmoscow | hub-redirect (nginx) | public | `hub.aiesecmoscow.ru` |
 | g580 | aiesecmoscow | Immich (server, ML, Redis, Postgres) | public (через Traefik) | `gallery.whaleharbor.net` |
 | g580 | aiesecmoscow | Homebox | public (через Traefik) | `inventory.aiesecmoscow.whaleharbor.net` |
@@ -190,11 +189,10 @@ docker compose up -d
 | Сервис | Рабочий файл | Что заполнить |
 | --- | --- | --- |
 | Nextcloud | `g580/mediaserver/nextcloud/nextcloud.env` | `NEXTCLOUD_DB_PASSWORD` |
-| Docmost | `lighthouse/aiesecmoscow/docmost/docmost.env` | `DOCMOST_DB_PASSWORD` — пароль из действующего `DATABASE_URL` в исходном виде; строку подключения и `SMTP_PASSWORD` сохраните |
 | NocoDB | `lighthouse/aiesecmoscow/nocodb/nocodb.env` | `NOCODB_DB_PASSWORD` и `NC_ADMIN_PASSWORD` |
 | LiteLLM | `rpi4/victorryakh/litellm/litellm.env` | `LITELLM_DB_PASSWORD` |
 
-Для новых БД Docmost, NocoDB и LiteLLM используйте URL-безопасный пароль,
+Для новых БД NocoDB и LiteLLM используйте URL-безопасный пароль,
 например 32 случайных байта в hex: он подставляется в строку подключения.
 При проверке паролей выводите только результат: `docker compose config --quiet`.
 
@@ -213,7 +211,7 @@ docker compose up -d
 | `g580/mediaserver` | `qbittorrent-data/` → `qbittorrent/qbittorrent/`; `jellyfin-config/` → `jellyfin/jellyfin/config/`; `jellyfin-cache/` → `jellyfin/jellyfin/cache/`; `nextcloud-data/` → `nextcloud/nextcloud-app/`; `nextcloud-db/` → `nextcloud/nextcloud-db/` |
 | `g580/victorryakh` | `firefly/firefly-app.env` → `firefly/firefly.env`; `firefly/firefly-db.env` → `firefly/db.env`; `firefly/upload/` → `firefly/app/` |
 | `g580/whaleharbor` | `kuma/` → `uptime-kuma/uptime-kuma/`; `prometheus/data/` → `prometheus/prometheus/`; `grafana/data/` → `grafana/grafana/` |
-| `lighthouse/aiesecmoscow` | `docmost/app-data/` → `docmost/docmost-app/`; `docmost/db-data/` → `docmost/docmost-db/`; `docmost/redis-data/` → `docmost/docmost-redis/`; `nocodb/app-data/` → `nocodb/nocodb-app/`; `nocodb/db-data/` → `nocodb/nocodb-db/`; `planka/app-data/` → `planka/planka-app/`; `planka/db-data/` → `planka/planka-db/` |
+| `lighthouse/aiesecmoscow` | `nocodb/app-data/` → `nocodb/nocodb-app/`; `nocodb/db-data/` → `nocodb/nocodb-db/`; `planka/app-data/` → `planka/planka-app/`; `planka/db-data/` → `planka/planka-db/` |
 | `lighthouse/entrypoint` | `entrypoint.env` → `traefik/traefik.env`; `acme/` → `traefik/traefik/` |
 | `lighthouse/victorryakh` | `static/` → `personal-site/caddy/`. Перенесите содержимое, которое сейчас раздаёт Caddy; не подменяйте его содержимым сабмодуля `website/` без проверки. |
 | `lighthouse/whaleharbor` | Локальные файлы из `website/` → `website/caddy/`; `yggdrasil/data/` → `yggdrasil/yggdrasil/` |
@@ -222,7 +220,7 @@ docker compose up -d
 
 Для Immich после переноса локальной БД замените `DB_DATA_LOCATION=./postgres` на `DB_DATA_LOCATION=./database` в рабочем `immich/immich.env`. Если локальные фото перенесены из `library/`, укажите `UPLOAD_LOCATION=./immich-server`. Внешние пути к данным Immich, общий `media/` в `g580/mediaserver` и `rustdesk/data/` остаются на своих местах.
 
-Если хост ещё на версии до переименования env, используйте его фактические рабочие файлы: `immich/.env` → `immich/immich.env`, `grafana/.env` → `grafana/grafana.env`, `.docmost.env` → `docmost/docmost.env`, `.planka.env` → `planka/planka.env`, `.env` в `lighthouse/entrypoint/` → `traefik/traefik.env`, `hermes/.env` → `hermes/hermes.env`, `litellm/.env` → `litellm/litellm.env`.
+Если хост ещё на версии до переименования env, используйте его фактические рабочие файлы: `immich/.env` → `immich/immich.env`, `grafana/.env` → `grafana/grafana.env`, `.planka.env` → `planka/planka.env`, `.env` в `lighthouse/entrypoint/` → `traefik/traefik.env`, `hermes/.env` → `hermes/hermes.env`, `litellm/.env` → `litellm/litellm.env`.
 
 #### `g580`: перенос выполнен 2026-12-11
 
@@ -236,7 +234,7 @@ Homebox использует заполненную базу `/opt/infra/g580/ai
 
 `/opt/infra` обновлён с `56920f5` до `1a0fd67` через Git bundle. Traefik, оба сайта Caddy и стек AIESEC Moscow работают с новыми путями. Traefik использует прежнюю bridge-сеть `entrypoint_default` и направляет запросы к Vaultwarden на `rpi3-22-137.netbird.cloud:8000`.
 
-У Docmost, NocoDB и Planka количество строк совпало во всех проверенных таблицах Postgres. Planka сохранила четыре тома вложений и ресурсов. Проверены Redis, оба сайта и изображения Whaleharbor, HTTPS-ответы приложений AIESEC Moscow и `/alive` Vaultwarden. У `hub.aiesecmoscow.ru` сертификат был просрочен до переноса; редирект отвечает HTTP 301. Маршруты к `g580` возвращали HTTP 502 до и после переключения, когда порты на `g580` были недоступны.
+У NocoDB и Planka количество строк совпало во всех проверенных таблицах Postgres. Planka сохранила четыре тома вложений и ресурсов. Проверены оба сайта и изображения Whaleharbor, HTTPS-ответы приложений AIESEC Moscow и `/alive` Vaultwarden. У `hub.aiesecmoscow.ru` сертификат был просрочен до переноса; редирект отвечает HTTP 301. Маршруты к `g580` возвращали HTTP 502 до и после переключения, когда порты на `g580` были недоступны.
 
 RustDesk, Syncthing и Yggdrasil оставлены выключенными. При обновлении `lighthouse/whaleharbor` запускайте `docker compose up -d caddy`. На `lighthouse` не используйте `--remove-orphans`: в проектах остаются `ntfy` и `authelia`, которых нет в новых модулях. `ntfy` продолжает обслуживать `push.whaleharbor.net`; Authelia уже перезапускалась с ошибкой до переноса.
 
@@ -311,13 +309,13 @@ GitHub Actions проверяет структуру репозитория и �
 
 - Шаблон `*.env.example` хранится в каталоге проекта. Секретные значения оставляются пустыми.
 - Рабочий `*.env` хранится там же и исключён корневым `.gitignore`.
+- Homebox читает `HBOX_AUTH_API_KEY_PEPPER` из `g580/aiesecmoscow/homebox/homebox.env`. Для существующего инстанса перенесите действующее значение: его смена делает ранее выпущенные API-ключи недействительными.
 - `mcp_settings.json` для MCPHub идёт по той же схеме: `mcp_settings.json.example` в репозитории, `mcp_settings.json` локально.
 - Пути к вольюмам с данными (Postgres, SQLite, фото, конфиги) исключены корневым `.gitignore`.
 - ACME-сертификаты Traefik лежат в `lighthouse/entrypoint/traefik/traefik/` (исключено).
 
 ## Известные ограничения и TODO
 
-1. `nocodb.compose.yml` и `homebox.compose.yml` содержат inlined-секреты (`NC_ADMIN_PASSWORD`, `POSTGRES_PASSWORD`, `HBOX_AUTH_API_KEY_PEPPER`). Желательно вынести в env-файлы по аналогии с Planka и Docmost.
 2. `hub-redirect.compose.yml` обслуживает `hub.aiesecmoscow.ru`, которого нет в SAN-листе Traefik. Либо добавить домен в DNS-зону и SAN, либо задокументировать ограничение.
 3. Traefik dashboard слушает `127.0.0.1:8080` с `--api.insecure=true` — доступен только на loopback `lighthouse`. Снаружи не открыт.
 4. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.

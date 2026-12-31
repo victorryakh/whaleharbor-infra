@@ -3,14 +3,14 @@ services:
   homebox:
     image: ghcr.io/sysadminsmedia/homebox:0.26.2@sha256:b1ad7e3c63f732a5f6daa466e8116be4f545b3b120383a64dcb62beb00a660cc
     restart: unless-stopped
+    env_file:
+      - ./homebox/homebox.env
     environment:
       HBOX_LOG_LEVEL: "info"
       HBOX_LOG_FORMAT: "text"
       HBOX_WEB_MAX_UPLOAD_SIZE: "10"
       # Please consider allowing analytics to help us improve Homebox (basic computer information, no personal data)
       HBOX_OPTIONS_ALLOW_ANALYTICS: "true"
-      # Use a strong random string for the pepper in production, it will be used to hash API keys and make them more secure
-      HBOX_AUTH_API_KEY_PEPPER: "xxx"
     volumes:
       - ./homebox/homebox:/data
     ports:
