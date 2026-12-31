@@ -13,8 +13,6 @@ on:
     workflows: ['Container SBOM']
     types: [completed]
     branches: [main]
-  schedule:
-    - cron: '43 5 * * *'
 
 permissions:
   contents: read

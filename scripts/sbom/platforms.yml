@@ -1,5 +1,5 @@
 ---
-# Assumed OS platforms. Confirm against the Docker engines before relying on coverage.
+# Only rpi3 is confirmed. Verify the remaining hosts against their Docker engines.
 hosts:
   lighthouse: linux/amd64
   g580: linux/amd64
