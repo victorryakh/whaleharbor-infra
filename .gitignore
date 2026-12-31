@@ -48,7 +48,9 @@ common/urnetwork
 /lighthouse/aiesecmoscow/nocodb/app-data/
 /lighthouse/aiesecmoscow/nocodb/db-data/
 /lighthouse/aiesecmoscow/planka/app-data/
+/lighthouse/aiesecmoscow/planka/attachments/
 /lighthouse/aiesecmoscow/planka/db-data/
+/lighthouse/aiesecmoscow/planka/user-avatars/
 /lighthouse/aiesecmoscow/docmost/
 /lighthouse/victorryakh/static/
 /lighthouse/whaleharbor/autossh
