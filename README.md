@@ -159,7 +159,7 @@ Traefik слушает entrypoint `web` (`:80`, 301-редирект на `webse
 ```bash
 sudo mkdir -p /opt/infra
 sudo chown -R "$USER":"$USER" /opt/infra
-git clone git@github.com:victorryakh/infra.git /opt/infra
+git clone https://github.com/victorryakh/whaleharbor-infra.git /opt/infra
 cd /opt/infra/<host>/<tenant>
 # Для каждого нужного сервиса скопировать его *.env.example в *.env
 # в том же каталоге и заполнить значения.
@@ -276,7 +276,7 @@ find "$(hostname -s)" -mindepth 2 -maxdepth 2 -type f -name compose.yml -print0 
 
 ### Автоматическая доставка
 
-GitHub Actions проверяет структуру репозитория и сборку Compose. Развёртывание выполняется вручную на каждом хосте; материалы для автодеплоя остаются в ветке [`feat/cicd-parked`](https://github.com/victorryakh/infra/tree/feat/cicd-parked).
+GitHub Actions проверяет структуру репозитория и сборку Compose. Развёртывание выполняется вручную на каждом хосте; материалы для автодеплоя остаются в ветке [`feat/cicd-parked`](https://github.com/victorryakh/whaleharbor-infra/tree/feat/cicd-parked).
 
 ## Как добавить новый сервис
 
