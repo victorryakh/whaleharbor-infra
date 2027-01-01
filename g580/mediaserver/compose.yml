@@ -3,5 +3,3 @@ include:
   - path:
       - ./qbittorrent.compose.yml
       - ./jellyfin.compose.yml
-      - ./nextcloud.compose.yml
-    env_file: ./nextcloud/nextcloud.env

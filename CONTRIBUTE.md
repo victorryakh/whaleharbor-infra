@@ -187,7 +187,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 - Локальный кэш без контейнеров: RustDesk и оба Syncthing на `lighthouse`; закомментированные Ollama/MCPHub в `hermes.compose.yml` — кэш `rpi4`.
 - Registry по существующему тегу: `common/{sing-box,netbird,ollama,urnetwork}.compose.yml`, Yggdrasil, Hindsight и AlloyDB Omni. Для Sing-box без тега использован `latest`, затем записан digest.
 - Базовый образ Hermes `v0.22.2` закреплён по registry: работающий Hermes собран локально, его digest не является digest базового образа. Соответствие базы работающей сборке не установлено.
-- Версионные теги восстановлены там, где реестр подтвердил совпадение digest, включая OONIProbe, NocoDB и LiteLLM (`v1.105.1`). Для Caddy, Nextcloud, Nginx, MariaDB и двух экземпляров Postgres, используемых Nextcloud и LiteLLM, проверенные теги указывают на другие digest. Эти ссылки оставлены без тегов. У закомментированного Ollama подтверждённый версионный тег не установлен.
+- Версионные теги восстановлены там, где реестр подтвердил совпадение digest, включая OONIProbe, NocoDB и LiteLLM (`v1.105.1`). Для Caddy, Nginx, MariaDB и Postgres в стеке LiteLLM проверенные теги указывают на другие digest. Эти ссылки оставлены без тегов. У закомментированного Ollama подтверждённый версионный тег не установлен.
 
 ---
 
