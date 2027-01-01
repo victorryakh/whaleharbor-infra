@@ -1,18 +1,13 @@
 """Regression tests for pinning policy and its common bypasses."""
 
-import importlib.util
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
+import image_digests as CHECK
 
-SPEC = importlib.util.spec_from_file_location(
-    "check_image_digests", Path(__file__).with_name("check-image-digests.py")
-)
-CHECK = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(CHECK)
 PIN = "registry.example:5000/team/app:1.2.3@sha256:" + "a" * 64
 
 
@@ -90,6 +85,36 @@ services:
             "        FROM alpine:latest\n", "compose.yml"
         ))
         self.assertEqual(len(errors), 1)
+
+    def test_inventory_uses_service_platform_with_merge_precedence(self):
+        source = f"""---
+x-arm: &arm {{platform: linux/arm64}}
+x-amd: &amd {{platform: linux/amd64}}
+services:
+  profiled:
+    <<: [*arm, *amd]
+    profiles: [optional]
+    image: {PIN}
+  overridden:
+    <<: *arm
+    platform: linux/amd64
+    build:
+      dockerfile_inline: |
+        FROM --platform=$TARGETPLATFORM {PIN}
+        COPY --from={PIN} /out /app
+        FROM --platform=linux/arm64 {PIN}
+"""
+        seen = []
+
+        def record(image, location, platform):
+            seen.append((image, platform))
+
+        errors = list(CHECK.check_compose(source, "compose.yml", record_image=record))
+        self.assertEqual(errors, [])
+        self.assertEqual(seen, [
+            (PIN, "linux/arm64"), (PIN, "linux/amd64"),
+            (PIN, "linux/amd64"), (PIN, "linux/arm64"),
+        ])
 
     def test_multistage_dockerfile_and_external_copy(self):
         source = (

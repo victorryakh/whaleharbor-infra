@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
+          fetch-depth: 0
       - name: Install validation dependency
         run: |
           python3 -m venv "$RUNNER_TEMP/compose-venv"
@@ -32,6 +33,24 @@ jobs:
         run: |
           python="$RUNNER_TEMP/compose-venv/bin/python"
           "$python" scripts/check-image-digests.py
-          "$python" -m unittest discover -s scripts -p 'test_image_digests.py'
+          "$python" -m unittest discover -s scripts -p 'test_image_*.py'
+      - name: Verify new and changed image tags in registries
+        env:
+          BASE_REVISION: ${{ github.event.merge_group.base_sha || github.event.before }}
+        run: |
+          if ! command -v skopeo > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            # Checkout uses the synthetic merge commit; its first parent is the base.
+            BASE_REVISION=$(git rev-parse HEAD^1)
+          fi
+          python="$RUNNER_TEMP/compose-venv/bin/python"
+          if [[ "${BASE_REVISION:?Missing base revision}" == 0000000000000000000000000000000000000000 ]]; then
+            "$python" scripts/check-image-tags.py
+          else
+            "$python" scripts/check-image-tags.py --base "$BASE_REVISION"
+          fi
       - name: Validate Compose entry points with example env files
         run: ./scripts/validate-compose.sh
