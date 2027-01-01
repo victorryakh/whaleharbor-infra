@@ -20,7 +20,6 @@ BIND_EXCEPTIONS = {
     ("g580/aiesecmoscow/immich.compose.yml", "database"): {"${DB_DATA_LOCATION}"},
     ("g580/mediaserver/qbittorrent.compose.yml", "qbittorrent"): {"./media"},
     ("g580/mediaserver/jellyfin.compose.yml", "jellyfin"): {"./media"},
-    ("g580/mediaserver/nextcloud.compose.yml", "nextcloud-app"): {"./media"},
     ("g580/whaleharbor/uptime-kuma.compose.yml", "uptime-kuma"): {"/var/run/docker.sock"},
     ("lighthouse/entrypoint/traefik.compose.yml", "traefik"): {"/var/run/docker.sock"},
     ("lighthouse/whaleharbor/rustdesk.compose.yml", "hbbs"): {"./rustdesk/data"},

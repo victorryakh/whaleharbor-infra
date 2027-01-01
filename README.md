@@ -37,7 +37,7 @@
 │   └── aiesecmoscow/        # planka, nocodb, hub-redirect
 ├── g580/                    # домашний «metal»-хост — тяжёлые/ёмкие сервисы
 │   ├── aiesecmoscow/        # immich, homebox
-│   ├── mediaserver/         # qbittorrent, jellyfin, nextcloud + postgres
+│   ├── mediaserver/         # qbittorrent, jellyfin
 │   ├── victorryakh/         # firefly
 │   └── whaleharbor/         # uptime-kuma, prometheus, grafana
 ├── rpi3/
@@ -70,8 +70,8 @@
         │ g580             │  │ rpi3             │  │ rpi4             │
         │ immich, homebox   │  │ Vaultwarden      │  │ hermes (public)  │
         │ qbittorrent,      │  │ ngIRCd (LAN)     │  │ SearXNG + Valkey │
-        │ jellyfin,        │  └──────────────────┘  │ Crawl4AI, WebDAV │
-        │ nextcloud        │                        │ (LAN)            │
+        │ jellyfin         │  └──────────────────┘  │ Crawl4AI, WebDAV │
+        │                  │                        │ (LAN)            │
         └──────────────────┘                        └──────────────────┘
 ```
 
@@ -98,7 +98,6 @@
 | g580 | whaleharbor | Prometheus | LAN | `:9090` |
 | g580 | mediaserver | qBittorrent | LAN | `:8080` |
 | g580 | mediaserver | Jellyfin | LAN (host net) | `:8096` |
-| g580 | mediaserver | Nextcloud + Postgres | LAN | `:8081` / `:5433` |
 | g580 | victorryakh | Firefly III + MariaDB + cron | LAN / Netbird | `:8085` |
 | rpi3 | whaleharbor | Vaultwarden | public (через Traefik) | `vw.whaleharbor.net` |
 | rpi3 | whaleharbor | ngIRCd | LAN | `rpi3.local:6667` (TCP) |
@@ -172,6 +171,10 @@ docker compose up -d
 
 При первом обновлении на модульную структуру сначала выполните [перенос данных и env](#первый-переход-на-модульную-структуру). При обычном обновлении указывайте имена сервисов, если часть модулей должна остаться выключенной:
 
+Если на `g580` ещё работает удалённый из Compose Nextcloud, перед обновлением
+из `/opt/infra/g580/mediaserver` остановите `docker compose stop nextcloud-app nextcloud-db`.
+Обычный `docker compose up -d` эти контейнеры не остановит. Данные оставьте в `nextcloud/`.
+
 ```bash
 cd /opt/infra && git pull
 cd <node>/<tenant>
@@ -190,7 +193,6 @@ docker compose up -d
 
 | Сервис | Рабочий файл | Что заполнить |
 | --- | --- | --- |
-| Nextcloud | `g580/mediaserver/nextcloud/nextcloud.env` | `NEXTCLOUD_DB_PASSWORD` |
 | NocoDB | `lighthouse/aiesecmoscow/nocodb/nocodb.env` | `NOCODB_DB_PASSWORD` и `NC_ADMIN_PASSWORD` |
 | LiteLLM | `rpi4/victorryakh/litellm/litellm.env` | `LITELLM_DB_PASSWORD` |
 
@@ -331,5 +333,4 @@ GitHub Actions проверяет структуру репозитория и �
 3. Traefik dashboard слушает `127.0.0.1:8080` с `--api.insecure=true` — доступен только на loopback `lighthouse`. Снаружи не открыт.
 4. `rpi4/victorryakh/hermes/Dockerfile.hermes` и `entrypoint.sh` содержат закомментированные заготовки для аутентификации `gh`/`glab` — TODO на случай интеграции с GitLab.
 5. `common/netbird.compose.yml` пока не подключён к стекам хостов. Задел под контейнерный вариант Netbird (сейчас клиент ставится нативно в ОС).
-6. `g580/mediaserver/nextcloud` хранит данные в `nextcloud/nextcloud-app/` и `nextcloud/nextcloud-db/` — локально на диске хоста, без бэкапа вне машины. Стоит добавить в план резервного копирования.
-7. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.
+6. `common/snowflake.compose.yml` запускается отдельно, как проект `net-whaleharbor-snowflake`. При переходе со старого проекта `common` сначала остановите старый контейнер Snowflake. Метрики прокси доступны на порту `9999` по пути `/internal/metrics`.
