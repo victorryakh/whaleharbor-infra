@@ -1,6 +1,21 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "config:recommended"
-  ]
+    "config:recommended",
+    ":dependencyDashboardApproval"
+  ],
+  "enabledManagers": [
+    "docker-compose",
+    "github-actions"
+  ],
+  "docker-compose": {
+    "managerFilePatterns": [
+      "/\\.compose\\.ya?ml$/"
+    ]
+  },
+  "timezone": "Europe/Moscow",
+  "dependencyDashboard": true,
+  "automerge": false,
+  "prConcurrentLimit": 3,
+  "prHourlyLimit": 2
 }
