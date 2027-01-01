@@ -26,7 +26,7 @@ services:
       - entrypoint_default
 
   planka-db:
-    image: docker.io/postgres:16-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
+    image: docker.io/postgres:16.13-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
     restart: unless-stopped
     volumes:
       - ./planka/planka-db:/var/lib/postgresql/data

@@ -34,7 +34,7 @@ services:
     volumes:
       - ./firefly/db:/var/lib/mysql
   cron:
-    image: docker.io/alpine:3@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+    image: docker.io/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     restart: unless-stopped
     init: true
     env_file: ./firefly/firefly.env

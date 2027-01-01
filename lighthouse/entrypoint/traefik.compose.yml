@@ -1,7 +1,7 @@
 ---
 services:
   traefik:
-    image: "docker.io/traefik:v3.3@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f"
+    image: "docker.io/traefik:v3.3.7@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f"
     command:
       - "--api.insecure=true"
       - "--log.level=DEBUG"

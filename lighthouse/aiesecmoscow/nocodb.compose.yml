@@ -13,7 +13,7 @@ services:
       NC_DB: "pg://nocodb-db:5432?u=postgres&p=${NOCODB_DB_PASSWORD:?NOCODB_DB_PASSWORD environment missing}&d=root_db"
       NC_ADMIN_EMAIL: "admin@aiesecmoscow.whaleharbor.net"
       NC_ADMIN_PASSWORD: "${NC_ADMIN_PASSWORD:?NC_ADMIN_PASSWORD environment missing}"
-    image: "docker.io/nocodb/nocodb@sha256:d3aba4f7e89bd18fc01d6853eea0fa82476b161a678f7f0ff52380f4c52bb87f"
+    image: "docker.io/nocodb/nocodb:0.301.2@sha256:d3aba4f7e89bd18fc01d6853eea0fa82476b161a678f7f0ff52380f4c52bb87f"
     restart: unless-stopped
     volumes:
       - "./nocodb/nocodb-app:/usr/app/data"
