@@ -170,6 +170,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ### Pin образа
 
+- В `services.*.image` файлов `*compose.yml` явно указывайте реестр: `docker.io/ollama/ollama` вместо `ollama/ollama`, `docker.io/postgres` вместо `postgres`. Другие реестры, например `ghcr.io` и `quay.io`, также допустимы. Ссылка без реестра блокирует коммит и проверку в CI.
 - Все `services.*.image` и внешние образы в Dockerfile (`FROM`, `COPY --from`) обязаны содержать **буквальный `@sha256:` с 64 строчными hex-символами**. Допустимы `repository@sha256:…` и `repository:version@sha256:…`. Тег без digest запрещён, даже точный `1.2.3`: издатель может его перезаписать.
 - Для читаемости добавляйте подтверждённый версионный тег перед digest. Если тега нет или он не начинается с цифры, `v<цифра>` либо `version-<цифра>` (например, `latest`, `main`, `lts`), hook выдаёт **WARNING**, но разрешает коммит при корректном digest. Предупреждения видны и при успешной проверке. Соответствие тега digest проверяйте через registry при обновлении; hook этого не проверяет.
 - Переменные в ссылках на образы запрещены, включая `${VERSION}` и `${DIGEST}`. Обновление образа — изменение закреплённого digest в Git. Это относится и к сервисам под отключёнными профилями.
@@ -215,7 +216,7 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 Установите хуки командой `pre-commit install`. Конфигурация находится в `.pre-commit-config.yaml`.
 
-- `check-compose-style` проверяет маркер `---`, запрещённые ключи и оформление `environment` в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
+- `check-compose-style` проверяет маркер `---`, явный реестр в `image`, запрещённые ключи и оформление `environment` в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
 - `check-image-digests` на каждом коммите проверяет все отслеживаемые YAML-файлы с `services:` и файлы `Dockerfile`, `Dockerfile.*`, `*.dockerfile`. Та же проверка и её регрессионные тесты запускаются в CI. Локально: `python scripts/check-image-digests.py` (нужен PyYAML). Для отдельных файлов передайте пути аргументами. Код `1` блокирует коммит при ошибке, код `0` допускает warnings. Подробности и границы проверки — в docstring `scripts/check-image-digests.py`; тесты: `python -m unittest discover -s scripts -p 'test_image_digests.py'`.
 - `./scripts/validate-compose.sh` собирает конфигурацию всех тенантов и самостоятельных файлов `common/` через `docker compose config --quiet`. По умолчанию он проверяет временную копию файлов из индекса Git со всеми профилями и заполняет пустые пароли тестовыми значениями только в этой копии. Добавьте проверяемые изменения в индекс перед запуском. Режим `--worktree` использует рабочие env; для одного тенанта достаточно выполнить `docker compose config --quiet` в его каталоге.
   ```bash

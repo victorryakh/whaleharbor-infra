@@ -23,7 +23,7 @@ services:
         condition: service_completed_successfully
 
   hindsight-db:
-    image: google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
+    image: docker.io/google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
     profiles: [hindsight]
     restart: unless-stopped
     env_file:
@@ -42,7 +42,7 @@ services:
       - ./hindsight/hindsight-db:/var/lib/postgresql/data
 
   hindsight-init:
-    image: google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
+    image: docker.io/google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
     profiles: [hindsight]
     restart: "no"
     env_file:

@@ -40,7 +40,7 @@ repos:
         entry: python scripts/check-compose-style.py
         language: python
         additional_dependencies: [PyYAML==6.0.3]
-        files: ^(.*/)?(?:compose|[^/]+\.compose)\.yml$
+        files: compose\.yml$
       - id: check-compose-structure
         name: Check Compose structure
         entry: python scripts/check-compose-structure.py

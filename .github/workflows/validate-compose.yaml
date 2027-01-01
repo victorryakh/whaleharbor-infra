@@ -23,11 +23,10 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/compose-venv"
           "$RUNNER_TEMP/compose-venv/bin/python" -m pip install PyYAML==6.0.3
-      - name: Check Compose style and repository structure
+      - name: Check Compose style, image registries, and repository structure
         run: |
           python="$RUNNER_TEMP/compose-venv/bin/python"
-          git ls-files -z -- ':(glob)**/compose.yml' ':(glob)**/*.compose.yml' \
-            | xargs -0 "$python" scripts/check-compose-style.py
+          git ls-files -z -- '*compose.yml' | xargs -0 "$python" scripts/check-compose-style.py
           "$python" scripts/check-compose-structure.py
       - name: Check image digests
         run: |

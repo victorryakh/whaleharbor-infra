@@ -11,6 +11,10 @@ from yaml.nodes import MappingNode, ScalarNode, SequenceNode
 FORBIDDEN_KEYS = {"container_name", "hostname", "version"}
 DOCUMENT_START = re.compile(r"^---(?:[ \t\n]|$)")
 MERGE_TAG = "tag:yaml.org,2002:merge"
+REGISTRY_HOST = re.compile(
+    r"(?:localhost|[a-z0-9-]+(?:\.[a-z0-9-]+)+|[a-z0-9-]+(?=:\d)|\[[a-f0-9:]+\])(?::[0-9]+)?",
+    re.IGNORECASE,
+)
 
 
 def mapping_entries(node):
@@ -31,26 +35,35 @@ def mapping_entries(node):
                 pending.append(value)
 
 
-def check_environment(path, document):
+def check_service_fields(path, document):
     checked = set()
     for key, services in mapping_entries(document):
         if not isinstance(key, ScalarNode) or key.value != "services":
             continue
-        for _, service in mapping_entries(services):
-            for field, environment in mapping_entries(service):
-                if not isinstance(field, ScalarNode) or field.value != "environment":
+        for name, service in mapping_entries(services):
+            for field, value in mapping_entries(service):
+                if not isinstance(field, ScalarNode) or field.value not in {"environment", "image"}:
                     continue
                 if field in checked:
                     continue
                 checked.add(field)
-                if not isinstance(environment, MappingNode):
-                    line = field.start_mark.line + 1
+                line = field.start_mark.line + 1
+                if field.value == "image":
+                    image = value.value if isinstance(value, ScalarNode) else ""
+                    host, _, repository = image.partition("/")
+                    if not repository or not REGISTRY_HOST.fullmatch(host):
+                        yield (
+                            f"{path}:{line}: services.{name.value}.image: укажите явный "
+                            "реестр образа, например `docker.io/ollama/ollama`"
+                        )
+                    continue
+                if not isinstance(value, MappingNode):
                     yield f"{path}:{line}: `environment` должен быть YAML mapping (`ИМЯ: \"значение\"`)"
                     continue
-                for name, value in mapping_entries(environment):
-                    if not isinstance(value, ScalarNode) or value.style != '"':
-                        line = name.start_mark.line + 1
-                        yield f"{path}:{line}: значения `environment` должны быть строками в двойных кавычках"
+                for variable, setting in mapping_entries(value):
+                    if not isinstance(setting, ScalarNode) or setting.style != '"':
+                        variable_line = variable.start_mark.line + 1
+                        yield f"{path}:{variable_line}: значения `environment` должны быть строками в двойных кавычках"
 
 
 def check_file(path):
@@ -59,7 +72,7 @@ def check_file(path):
         yield f"{path}:1: файл должен начинаться с `---`"
 
     document = yaml.compose(source, Loader=yaml.SafeLoader)
-    yield from check_environment(path, document)
+    yield from check_service_fields(path, document)
 
     pending = [document]
     seen = set()
