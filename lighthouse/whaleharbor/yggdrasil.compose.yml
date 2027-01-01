@@ -1,6 +1,16 @@
 ---
 services:
   yggdrasil:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.yggdrasil"
+      - "net.whaleharbor.name=Yggdrasil"
+      - "net.whaleharbor.description=Узел самоорганизующейся оверлейной IPv6-сети Yggdrasil со сквозным шифрованием."
+      - "net.whaleharbor.upstream=https://github.com/yggdrasil-network/yggdrasil-go"
+      - "net.whaleharbor.icon=https://github.com/yggdrasil-network.png?size=128"
+      - "net.whaleharbor.audience=community"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: ghcr.io/yggdrasil-network/yggdrasil-go:v0.5.14@sha256:4336038d411245817006f5d1007f6d806f21144c5249592ecc208d89bd1e13c7
     volumes:
       - ./yggdrasil/entrypoint.sh:/entrypoint.sh:ro

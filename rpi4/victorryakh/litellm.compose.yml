@@ -1,6 +1,16 @@
 ---
 services:
   litellm-app:
+    labels:
+      - "net.whaleharbor.id=victorryakh.litellm"
+      - "net.whaleharbor.name=LiteLLM"
+      - "net.whaleharbor.description=API-шлюз с единым интерфейсом для обращения к языковым моделям разных провайдеров."
+      - "net.whaleharbor.upstream=https://github.com/BerriAI/litellm"
+      - "net.whaleharbor.icon=https://github.com/BerriAI.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
     healthcheck:
       # /health would issue requests to configured models.
       test:
@@ -28,6 +38,16 @@ services:
         condition: service_healthy
 
   litellm-db:
+    labels:
+      - "net.whaleharbor.id=victorryakh.litellm"
+      - "net.whaleharbor.name=LiteLLM / PostgreSQL"
+      - "net.whaleharbor.description=PostgreSQL — объектно-реляционная система управления базами данных с открытым исходным кодом."
+      - "net.whaleharbor.upstream=https://github.com/postgres/postgres"
+      - "net.whaleharbor.icon=https://github.com/postgres.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/postgres@sha256:ca0bd484cb98bf4b24eb1010e73fb3fcbd6714d240fbc1a10eea5b7dbecb641d
     environment:
       POSTGRES_USER: "litellm"

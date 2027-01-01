@@ -1,6 +1,16 @@
 ---
 services:
   hbbs:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.rustdesk"
+      - "net.whaleharbor.name=RustDesk ID Server"
+      - "net.whaleharbor.description=Сервер регистрации идентификаторов и согласования прямых соединений между клиентами RustDesk."
+      - "net.whaleharbor.upstream=https://github.com/rustdesk/rustdesk-server"
+      - "net.whaleharbor.icon=https://github.com/rustdesk.png?size=128"
+      - "net.whaleharbor.audience=personal,friends"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/rustdesk/rustdesk-server:1.1.14@sha256:680f8ba5accafc264d15076f33a6fdb9cb6f4d963a0fc92e01023ca0e919cc83
     command: hbbs
     volumes:
@@ -12,6 +22,16 @@ services:
     restart: unless-stopped
 
   hbbr:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.rustdesk"
+      - "net.whaleharbor.name=RustDesk Relay"
+      - "net.whaleharbor.description=Сервер ретрансляции трафика RustDesk для клиентов, которые не могут соединиться напрямую."
+      - "net.whaleharbor.upstream=https://github.com/rustdesk/rustdesk-server"
+      - "net.whaleharbor.icon=https://github.com/rustdesk.png?size=128"
+      - "net.whaleharbor.audience=personal,friends"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/rustdesk/rustdesk-server:1.1.14@sha256:680f8ba5accafc264d15076f33a6fdb9cb6f4d963a0fc92e01023ca0e919cc83
     command: hbbr
     volumes:

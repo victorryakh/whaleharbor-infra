@@ -1,6 +1,16 @@
 ---
 services:
   ooniprobe:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.ooniprobe"
+      - "net.whaleharbor.name=OONI Probe"
+      - "net.whaleharbor.description=Консольный инструмент OONI Probe для измерения интернет-цензуры и выявления сетевых ограничений."
+      - "net.whaleharbor.upstream=https://github.com/ooni/probe-cli"
+      - "net.whaleharbor.icon=https://github.com/ooni.png?size=128"
+      - "net.whaleharbor.audience=community"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/aaimio/ooniprobe:v3.29@sha256:32ee8c4236072a79f9dd109c455880d69b7082a9b6e81cb30c84d05d202c6dab
     volumes:
       - ./ooniprobe/ooniprobe:/config

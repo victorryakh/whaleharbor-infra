@@ -6,6 +6,15 @@ services:
       - "traefik.http.routers.nocodb.rule=Host(`nocodb.aiesecmoscow.whaleharbor.net`)"
       - "traefik.http.routers.nocodb.entrypoints=websecure"
       - "traefik.http.routers.nocodb.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=aiesecmoscow.nocodb"
+      - "net.whaleharbor.name=NocoDB"
+      - "net.whaleharbor.description=Платформа для создания баз данных, внутренних приложений и автоматизаций без программирования."
+      - "net.whaleharbor.upstream=https://github.com/nocodb/nocodb"
+      - "net.whaleharbor.icon=https://github.com/nocodb.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     depends_on:
       nocodb-db:
         condition: service_healthy
@@ -26,6 +35,16 @@ services:
     networks:
       - entrypoint_default
   nocodb-db:
+    labels:
+      - "net.whaleharbor.id=aiesecmoscow.nocodb"
+      - "net.whaleharbor.name=NocoDB / PostgreSQL"
+      - "net.whaleharbor.description=PostgreSQL — объектно-реляционная система управления базами данных с открытым исходным кодом."
+      - "net.whaleharbor.upstream=https://github.com/postgres/postgres"
+      - "net.whaleharbor.icon=https://github.com/postgres.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     environment:
       POSTGRES_DB: "root_db"
       POSTGRES_PASSWORD: "${NOCODB_DB_PASSWORD:?NOCODB_DB_PASSWORD environment missing}"

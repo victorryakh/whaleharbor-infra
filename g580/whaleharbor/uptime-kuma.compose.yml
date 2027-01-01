@@ -7,6 +7,15 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-kuma.rule=Host(`uptime.whaleharbor.net`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-kuma.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-kuma.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=whaleharbor.uptime-kuma"
+      - "net.whaleharbor.name=Uptime Kuma"
+      - "net.whaleharbor.description=Веб-приложение для мониторинга доступности сервисов с уведомлениями и страницами статуса."
+      - "net.whaleharbor.upstream=https://github.com/louislam/uptime-kuma"
+      - "net.whaleharbor.icon=https://github.com/louislam.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     ports:
       - "3001:3001"
     volumes:

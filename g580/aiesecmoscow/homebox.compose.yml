@@ -1,6 +1,16 @@
 ---
 services:
   homebox:
+    labels:
+      - "net.whaleharbor.id=aiesecmoscow.homebox"
+      - "net.whaleharbor.name=Homebox"
+      - "net.whaleharbor.description=Веб-приложение для каталогизации домашнего имущества и учёта мест хранения."
+      - "net.whaleharbor.upstream=https://github.com/sysadminsmedia/homebox"
+      - "net.whaleharbor.icon=https://github.com/sysadminsmedia.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: ghcr.io/sysadminsmedia/homebox:0.26.2@sha256:b1ad7e3c63f732a5f6daa466e8116be4f545b3b120383a64dcb62beb00a660cc
     restart: unless-stopped
     env_file:

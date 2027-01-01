@@ -1,6 +1,16 @@
 ---
 services:
   grafana:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.grafana"
+      - "net.whaleharbor.name=Grafana"
+      - "net.whaleharbor.description=Платформа для визуализации метрик, журналов и трассировок с поддержкой дашбордов и оповещений."
+      - "net.whaleharbor.upstream=https://github.com/grafana/grafana"
+      - "net.whaleharbor.icon=https://github.com/grafana.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/grafana/grafana:13.2.3@sha256:b28bae15e219c998fb0e0424ed724930cc61b1f61fb404d47c862f9a23f9e572
     restart: unless-stopped
     healthcheck:
