@@ -4,6 +4,12 @@ services:
     # LinuxServer ngIRCd 27-r1-ls170, проверенный на rpi3.
     image: lscr.io/linuxserver/ngircd:27-r1-ls170@sha256:d2267fec9a93bae88d601a862d1c3fddee5e53c596285ef724facfd7903ea522
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "nc", "-z", "-w", "3", "127.0.0.1", "6667"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     environment:
       PUID: "1000"
       PGID: "1000"

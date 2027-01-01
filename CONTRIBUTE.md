@@ -143,7 +143,23 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 ### Healthchecks
 
-- **Postgres-сервисы обязаны** иметь healthcheck по образцу `lighthouse/aiesecmoscow/planka.compose.yml:27-31`:
+- Сохраняйте штатный `HEALTHCHECK` образа. Если его нет, по возможности задайте
+  `healthcheck.test` в Compose с помощью уже доступных в образе команд.
+  Сервис можно добавить без проверки, например если в минимальном образе нет
+  подходящих утилит. Такой сервис остаётся в расчёте покрытия.
+  Для `build:` учитывается только явная команда в Compose: CI не собирает образы.
+- Проверяйте локальный API, протокол или свежесть результата фонового задания.
+  Проверьте команду в закреплённом образе, включая код возврата при сбое.
+  Не выводите секреты и не запускайте задание из healthcheck.
+- Ориентир для HTTP: `interval: 30s`, `timeout: 5s`, `retries: 3`, `start_period: 30s`.
+  Учитывайте время миграций и загрузки данных. Переменные контейнера в `CMD-SHELL`
+  экранируйте через `$$`. `disable: false` сохраняет проверку из образа, если она есть.
+- Для одноразовой задачи задайте `restart: "no"` и укажите причину исключения
+  в [exceptions.yml](./scripts/healthcheck/exceptions.yml). Зависимости `service_healthy`
+  проверяются и у таких задач.
+- Для Postgres рекомендуется штатная проверка или `pg_isready`, как в `lighthouse/aiesecmoscow/planka.compose.yml`.
+  Если другой сервис ждёт `condition: service_healthy`, без работающей проверки
+  зависимости Compose не сможет запустить его:
   ```yaml
   healthcheck:
     test: ["CMD-SHELL", "pg_isready -U <user> -d <db>"]
@@ -217,6 +233,11 @@ http.services.<name>.loadBalancer.servers = [{ url = "http://<host>.netbird.clou
 
 Установите хуки командой `pre-commit install`. Конфигурация находится в `.pre-commit-config.yaml`.
 
+- `check-healthchecks` без сети предупреждает об отсутствии явной проверки в изменённых
+  модулях и разрешает коммит. Штатные проверки образов учитывает полный расчёт:
+  `python3 scripts/healthcheck/coverage.py` (PyYAML и Skopeo).
+  В PR нет минимального процента или сравнения с базовой веткой.
+  [Подробности](./scripts/healthcheck/README.md).
 - `check-compose-style` проверяет маркер `---`, явный реестр в `image`, запрещённые ключи и оформление `environment` в Compose-файлах. `check-compose-structure` на каждом коммите проверяет все проиндексированные тенанты, в том числе когда меняются только шаблоны env или `.gitignore`. Для полной локальной проверки: `pre-commit run --all-files`.
 - `check-image-digests` на каждом коммите проверяет все отслеживаемые YAML-файлы с `services:` и файлы `Dockerfile`, `Dockerfile.*`, `*.dockerfile`. Та же проверка и её регрессионные тесты запускаются в CI. Локально: `python scripts/check-image-digests.py` (нужен PyYAML). Для отдельных файлов передайте пути аргументами. Код `1` блокирует коммит при ошибке, код `0` допускает warnings. Подробности и границы проверки — в docstring `scripts/image_digests.py`.
 - `check-image-tags.py` в CI сравнивает ссылки с базой PR, базой очереди слияния или состоянием ветки до push. Для новых и изменённых ссылок с тегом он анонимно запрашивает манифест или индекс по `repository:tag` и сверяет его digest. Отсутствующий тег, несовпадение и сбой запроса блокируют проверку и имеют разные сообщения. Для локального запуска нужны PyYAML и Skopeo: `python scripts/check-image-tags.py --base origin/main`. Без `--base` проверяются все явно указанные теги. Тесты обеих проверок: `python -m unittest discover -s scripts -p 'test_image_*.py'`.

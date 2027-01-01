@@ -11,3 +11,13 @@ services:
       websites_enabled_category_codes: "${websites_enabled_category_codes-null}"
       sleep: "true"
     restart: unless-stopped
+    healthcheck:
+      # probe.sh updates last_run only after success; allow one missed cycle.
+      test: >-
+        last=$$(cat /config/last_run) &&
+        age=$$(( $$(date +%s) - last )) &&
+        [ "$$age" -ge 0 ] && [ "$$age" -lt "$$(( 2 * $${seconds_between_tests:-21600} ))" ]
+      interval: 5m
+      timeout: 5s
+      retries: 3
+      start_period: 1h

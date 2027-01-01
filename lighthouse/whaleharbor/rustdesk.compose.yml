@@ -16,6 +16,6 @@ services:
     command: hbbr
     volumes:
       - ./rustdesk/data:/root
-    # host network intentional: RustDesk relay server requires direct access to UDP/TCP port 21116
+    # host network intentional: RustDesk relay listens on TCP port 21117
     network_mode: "host"
     restart: unless-stopped

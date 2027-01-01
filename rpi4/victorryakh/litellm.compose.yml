@@ -1,6 +1,21 @@
 ---
 services:
   litellm-app:
+    healthcheck:
+      # /health would issue requests to configured models.
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import http.client, sys
+          conn = http.client.HTTPConnection("127.0.0.1", 4000, timeout=3)
+          conn.request("GET", "/health/liveliness")
+          sys.exit(conn.getresponse().status != 200)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
     image: docker.litellm.ai/berriai/litellm:v1.105.1@sha256:b7b9e2c306343721802253d0dd9436b9634a2eb4e14da7c7cf06c5c7b7530802
     ports:
       - "4000:4000"

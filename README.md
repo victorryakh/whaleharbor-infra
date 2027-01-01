@@ -1,6 +1,7 @@
 # net.whaleharbor / infra
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/victorryakh/whaleharbor-infra)
+[![Healthcheck coverage](https://raw.githubusercontent.com/victorryakh/whaleharbor-infra/badges/healthcheck.svg)](./scripts/healthcheck/README.md)
 
 Данный репозиторий содержит основные сервисы homelab сети Whaleharbor. Это единая точка правды для контейнерных стеков на `lighthouse`, `g580`, `rpi3` и `rpi4`. Каждый сервис декларативно описан в Git и поднимается локально через `docker compose`.
 
@@ -85,7 +86,7 @@
 | lighthouse | whaleharbor | Caddy + `website/caddy/index.html` | public | `whaleharbor.net` |
 | lighthouse | whaleharbor | Syncthing relay + discovery (остановлены) | public при запуске | `syncthing.whaleharbor.net:22067/8443` |
 | lighthouse | whaleharbor | RustDesk hbbs + hbbr (остановлены) | public при запуске (host net) | `rustdesk.whaleharbor.net` |
-| lighthouse | whaleharbor | Yggdrasil-go (остановлен) | public при запуске (host net) | self-assigned ygg IPv6 · API: `localhost:9001` (admin) |
+| lighthouse | whaleharbor | Yggdrasil-go (остановлен) | public при запуске (host net) | self-assigned ygg IPv6 · admin: Unix-сокет или `localhost:9001` |
 | lighthouse | whaleharbor | OONI Probe | исходящие измерения | — |
 | lighthouse | victorryakh | Caddy + `personal-site/caddy/index.html` | public | `victorryakh.name` |
 | lighthouse | aiesecmoscow | Planka + Postgres | public | `planka.aiesecmoscow.whaleharbor.net` |
@@ -308,6 +309,7 @@ GitHub Actions проверяет структуру репозитория и �
      ```
    - при необходимости — добавить домен в SAN-лист `--entrypoints.websecure.http.tls.domains[0]` (main + sans).
 6. Вписать сервис в таблицу «Сервисы, тенанты и домены» этого README.
+7. По возможности использовать штатный `HEALTHCHECK` образа или задать `healthcheck.test` средствами образа. Сервис можно добавить и без проверки. См. [CONTRIBUTE.md](./CONTRIBUTE.md#healthchecks).
 
 ## Секреты и данные
 
@@ -317,6 +319,15 @@ GitHub Actions проверяет структуру репозитория и �
 - `mcp_settings.json` для MCPHub идёт по той же схеме: `mcp_settings.json.example` в репозитории, `mcp_settings.json` локально.
 - Пути к вольюмам с данными (Postgres, SQLite, фото, конфиги) исключены корневым `.gitignore`.
 - ACME-сертификаты Traefik лежат в `lighthouse/entrypoint/traefik/traefik/` (исключено).
+
+## Покрытие healthcheck
+
+Бейдж показывает долю долгоживущих сервисов в `main`, для которых есть проверка
+в Compose или в закреплённом образе. В расчёт входят `common/`, профили и остановленные
+сервисы. Отсутствие проверки и снижение процента не блокируют коммит или PR.
+Текущий статус контейнеров смотрите на хосте через `docker compose ps`.
+[Методика и локальный запуск](./scripts/healthcheck/README.md) ·
+[Отчёты GitHub Actions](https://github.com/victorryakh/whaleharbor-infra/actions/workflows/healthcheck-coverage.yml).
 
 ## Состав и уязвимости контейнеров
 

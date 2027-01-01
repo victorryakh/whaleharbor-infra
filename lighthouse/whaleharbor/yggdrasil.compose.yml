@@ -17,3 +17,13 @@ services:
       - NET_ADMIN
       - NET_RAW
     restart: unless-stopped
+    healthcheck:
+      # yggdrasilctl can exit 0 on connection failure. Require a getSelf response.
+      test: >-
+        endpoint=tcp://127.0.0.1:9001;
+        if [ -S /var/run/yggdrasil.sock ]; then endpoint=unix:///var/run/yggdrasil.sock; fi;
+        yggdrasilctl -endpoint="$$endpoint" -json getSelf | grep -q '"address":'
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
