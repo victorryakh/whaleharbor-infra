@@ -1,6 +1,16 @@
 ---
 services:
   traefik:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.traefik"
+      - "net.whaleharbor.name=Traefik"
+      - "net.whaleharbor.description=Обратный прокси-сервер и балансировщик нагрузки с автоматическим обнаружением сервисов."
+      - "net.whaleharbor.upstream=https://github.com/traefik/traefik"
+      - "net.whaleharbor.icon=https://github.com/traefik.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=critical"
+      - "net.whaleharbor.state=stateful"
     image: "docker.io/traefik:v3.3.7@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f"
     command:
       - "--api.insecure=true"

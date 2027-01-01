@@ -1,6 +1,16 @@
 ---
 services:
   webdav:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.superproductivity"
+      - "net.whaleharbor.name=Super Productivity / WebDAV"
+      - "net.whaleharbor.description=Файловый сервер на Go с поддержкой протокола WebDAV для удалённого доступа к файлам."
+      - "net.whaleharbor.upstream=https://github.com/hacdias/webdav"
+      - "net.whaleharbor.icon=https://github.com/hacdias.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     image: ghcr.io/hacdias/webdav:v5.17.3@sha256:3b70d2a3afd5bb2f8b3aadb621baa3788c2248b30da3a4698352fc96fef0de40
     restart: unless-stopped
     ports:

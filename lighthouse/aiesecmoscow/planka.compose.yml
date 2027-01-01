@@ -6,6 +6,15 @@ services:
       - "traefik.http.routers.planka.rule=Host(`planka.aiesecmoscow.whaleharbor.net`)"
       - "traefik.http.routers.planka.entrypoints=websecure"
       - "traefik.http.routers.planka.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=aiesecmoscow.planka"
+      - "net.whaleharbor.name=Planka"
+      - "net.whaleharbor.description=Веб-приложение для совместного управления проектами на канбан-досках в реальном времени."
+      - "net.whaleharbor.upstream=https://github.com/plankanban/planka"
+      - "net.whaleharbor.icon=https://github.com/plankanban.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     image: ghcr.io/plankanban/planka:2.3.1@sha256:f767ab97b878265ea1fff826867718d6ffa95dac04cd979fb5db82489806fb51
     restart: unless-stopped
     volumes:
@@ -26,6 +35,16 @@ services:
       - entrypoint_default
 
   planka-db:
+    labels:
+      - "net.whaleharbor.id=aiesecmoscow.planka"
+      - "net.whaleharbor.name=Planka / PostgreSQL"
+      - "net.whaleharbor.description=PostgreSQL — объектно-реляционная система управления базами данных с открытым исходным кодом."
+      - "net.whaleharbor.upstream=https://github.com/postgres/postgres"
+      - "net.whaleharbor.icon=https://github.com/postgres.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/postgres:16.13-alpine@sha256:4e6e670bb069649261c9c18031f0aded7bb249a5b6664ddec29c013a89310d50
     restart: unless-stopped
     volumes:

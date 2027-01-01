@@ -6,6 +6,15 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.rule=Host(`whaleharbor.net`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-caddy.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=whaleharbor.website"
+      - "net.whaleharbor.name=Whaleharbor"
+      - "net.whaleharbor.description=Веб-сервер Caddy для раздачи статических файлов."
+      - "net.whaleharbor.upstream=https://github.com/caddyserver/caddy"
+      - "net.whaleharbor.icon=https://github.com/caddyserver.png?size=128"
+      - "net.whaleharbor.audience=public"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
     # CADDY_VERSION=v2.10.2 in this image; the current 2.10.2 tag has a different digest.
     image: docker.io/caddy@sha256:f20f80e1fb627294fb84b8515b7593aff8018c840f1396dc942a50ed0c2db648
     restart: unless-stopped

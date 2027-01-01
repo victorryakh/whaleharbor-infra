@@ -1,6 +1,16 @@
 ---
 services:
   ngircd:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.ngircd"
+      - "net.whaleharbor.name=ngIRCd"
+      - "net.whaleharbor.description=Легковесный IRC-сервер с открытым исходным кодом для обмена сообщениями в реальном времени."
+      - "net.whaleharbor.upstream=https://github.com/ngircd/ngircd"
+      - "net.whaleharbor.icon=https://github.com/ngircd.png?size=128"
+      - "net.whaleharbor.audience=personal,friends"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     # LinuxServer ngIRCd 27-r1-ls170, проверенный на rpi3.
     image: lscr.io/linuxserver/ngircd:27-r1-ls170@sha256:d2267fec9a93bae88d601a862d1c3fddee5e53c596285ef724facfd7903ea522
     restart: unless-stopped
