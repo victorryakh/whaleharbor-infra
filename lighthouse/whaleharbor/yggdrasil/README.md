@@ -21,19 +21,15 @@ multicast for peer discovery. Neither works inside a normal bridge network.
 
 ## Admin API
 
-Locked to `tcp://127.0.0.1:9001` by `entrypoint.sh`. Endpoints:
-
-- `GET /api/self`
-- `GET /api/peers`
-- `GET /api/paths`
-- `GET /api/multicastInterfaces`
-- `GET /api/sessions`
-
-Reachable from lighthouse with:
+The pinned image defaults to `unix:///var/run/yggdrasil.sock`. For existing
+configs with a quoted `"AdminListen"` field, `entrypoint.sh` sets it to
+`tcp://127.0.0.1:9001`. The healthcheck uses `yggdrasilctl` and requires
+an address in the JSON response because a failed connection can return exit code 0.
+From the tenant directory on lighthouse, use the matching endpoint:
 
 ```bash
-ssh -L 9001:127.0.0.1:9001 yourname@lighthouse
-curl -s http://127.0.0.1:9001/api/peers | jq .
+docker compose exec yggdrasil yggdrasilctl -endpoint=unix:///var/run/yggdrasil.sock getSelf
+docker compose exec yggdrasil yggdrasilctl -endpoint=tcp://127.0.0.1:9001 getSelf
 ```
 
 NOT exposed through Traefik — admin JSON leaks fingerprint-derived identifiers.

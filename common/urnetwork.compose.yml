@@ -47,6 +47,16 @@ name: net-whaleharbor-urnetwork
 #   docker rm -f urnetwork-provider
 services:
   urnetwork-provider:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.urnetwork"
+      - "net.whaleharbor.name=URnetwork Provider"
+      - "net.whaleharbor.description=Узел децентрализованной VPN-сети URnetwork, предоставляющий другим участникам выход в интернет."
+      - "net.whaleharbor.upstream=https://ur.io"
+      - "net.whaleharbor.icon=https://www.google.com/s2/favicons?domain=ur.io&sz=128"
+      - "net.whaleharbor.audience=community"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/bringyour/community-provider:2026.11.19-1103608200@sha256:f790cd2868476d0e1dc738dab73575c2d00a002fce21724c9aa7369569f5186e
     restart: unless-stopped
     command:

@@ -1,6 +1,16 @@
 ---
 services:
   vaultwarden:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.vaultwarden"
+      - "net.whaleharbor.name=Vaultwarden"
+      - "net.whaleharbor.description=Альтернативная реализация серверного API Bitwarden на Rust, совместимая с официальными клиентами."
+      - "net.whaleharbor.upstream=https://github.com/dani-garcia/vaultwarden"
+      - "net.whaleharbor.icon=https://github.com/dani-garcia.png?size=128"
+      - "net.whaleharbor.audience=personal,friends"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=critical"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
     restart: unless-stopped
     environment:

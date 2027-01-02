@@ -2,6 +2,12 @@
 name: net-whaleharbor-ooniprobe
 services:
   ollama:
+    healthcheck:
+      test: "ollama ls >/dev/null"
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     image: docker.io/ollama/ollama:0.40.2@sha256:b86366bb528bbf7f1424435d165028497a5b69bf6ddb4fa5a87102e2b79f44fb
     ports:
       - "11434:11434"

@@ -1,6 +1,22 @@
 ---
 services:
   netbird-client:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.netbird"
+      - "net.whaleharbor.name=NetBird"
+      - "net.whaleharbor.description=Клиент NetBird для одноранговой VPN-сети на базе WireGuard с централизованным управлением доступом."
+      - "net.whaleharbor.upstream=https://github.com/netbirdio/netbird"
+      - "net.whaleharbor.icon=https://github.com/netbirdio.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=critical"
+      - "net.whaleharbor.state=stateful"
+    healthcheck:
+      test: ["CMD", "netbird", "status", "--check", "live"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     cap_add:
       - NET_ADMIN
       - SYS_ADMIN

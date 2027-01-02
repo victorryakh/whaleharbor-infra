@@ -6,9 +6,27 @@ services:
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-hub-redirect.rule=Host(`hub.aiesecmoscow.ru`)"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-hub-redirect.entrypoints=websecure"
       - "traefik.http.routers.${COMPOSE_PROJECT_NAME}-hub-redirect.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=aiesecmoscow.hub-redirect"
+      - "net.whaleharbor.name=AIESEC Hub"
+      - "net.whaleharbor.description=Веб-сервер NGINX, настроенный для HTTP-перенаправлений."
+      - "net.whaleharbor.upstream=https://github.com/nginx/nginx"
+      - "net.whaleharbor.icon=https://github.com/nginx.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
     # NGINX_VERSION=1.29.8 in this image; the current 1.29.8 tag has a different digest.
     image: docker.io/nginx@sha256:7f0adca1fc6c29c8dc49a2e90037a10ba20dc266baaed0988e9fb4d0d8b85ba0
     restart: unless-stopped
+    healthcheck:
+      # Check the local redirect without following it to Google.
+      test: >-
+        result=$$(curl -sS -o /dev/null -w '%{http_code}:%{redirect_url}' http://127.0.0.1/) &&
+        [ "$$result" = "301:https://sites.google.com/aiesec.net/lc-moscow-pride/" ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     expose: ["80"]
     configs:
       - source: nginx-hub-redirect

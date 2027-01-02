@@ -1,5 +1,5 @@
 ---
-# Only rpi3 is confirmed. Verify the remaining hosts against their Docker engines.
+# Verified against docker version (Server.Os/Server.Arch) on all four hosts.
 hosts:
   lighthouse: linux/amd64
   g580: linux/amd64

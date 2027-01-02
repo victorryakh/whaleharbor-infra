@@ -6,6 +6,15 @@ services:
       - "traefik.http.routers.nocodb.rule=Host(`nocodb.aiesecmoscow.whaleharbor.net`)"
       - "traefik.http.routers.nocodb.entrypoints=websecure"
       - "traefik.http.routers.nocodb.tls.certresolver=myresolver"
+      - "net.whaleharbor.id=aiesecmoscow.nocodb"
+      - "net.whaleharbor.name=NocoDB"
+      - "net.whaleharbor.description=Платформа для создания баз данных, внутренних приложений и автоматизаций без программирования."
+      - "net.whaleharbor.upstream=https://github.com/nocodb/nocodb"
+      - "net.whaleharbor.icon=https://github.com/nocodb.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     depends_on:
       nocodb-db:
         condition: service_healthy
@@ -15,11 +24,27 @@ services:
       NC_ADMIN_PASSWORD: "${NC_ADMIN_PASSWORD:?NC_ADMIN_PASSWORD environment missing}"
     image: "docker.io/nocodb/nocodb:0.301.2@sha256:d3aba4f7e89bd18fc01d6853eea0fa82476b161a678f7f0ff52380f4c52bb87f"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
     volumes:
       - "./nocodb/nocodb-app:/usr/app/data"
     networks:
       - entrypoint_default
   nocodb-db:
+    labels:
+      - "net.whaleharbor.id=aiesecmoscow.nocodb"
+      - "net.whaleharbor.name=NocoDB / PostgreSQL"
+      - "net.whaleharbor.description=PostgreSQL — объектно-реляционная система управления базами данных с открытым исходным кодом."
+      - "net.whaleharbor.upstream=https://github.com/postgres/postgres"
+      - "net.whaleharbor.icon=https://github.com/postgres.png?size=128"
+      - "net.whaleharbor.audience=ngo"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateful"
     environment:
       POSTGRES_DB: "root_db"
       POSTGRES_PASSWORD: "${NOCODB_DB_PASSWORD:?NOCODB_DB_PASSWORD environment missing}"

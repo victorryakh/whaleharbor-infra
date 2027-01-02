@@ -1,6 +1,16 @@
 ---
 services:
   app:
+    labels:
+      - "net.whaleharbor.id=victorryakh.firefly"
+      - "net.whaleharbor.name=Firefly III"
+      - "net.whaleharbor.description=Веб-приложение для учёта личных финансов, планирования бюджета и анализа расходов."
+      - "net.whaleharbor.upstream=https://github.com/firefly-iii/firefly-iii"
+      - "net.whaleharbor.icon=https://github.com/firefly-iii.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/fireflyiii/core:version-6.7.17@sha256:a779d12146e5fdbaa86e6a29aa1cec07b441252fc957c2dd18bb7be3c4b4e75d
     stop_signal: SIGINT
     restart: unless-stopped
@@ -20,9 +30,25 @@ services:
     depends_on:
       - db
   db:
+    labels:
+      - "net.whaleharbor.id=victorryakh.firefly"
+      - "net.whaleharbor.name=Firefly III / MariaDB"
+      - "net.whaleharbor.description=MariaDB Server — реляционная система управления базами данных с открытым исходным кодом."
+      - "net.whaleharbor.upstream=https://github.com/MariaDB/server"
+      - "net.whaleharbor.icon=https://github.com/MariaDB.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     # Image metadata: MariaDB 12.3.4; the current 12.3.4 tag has a different digest.
     image: docker.io/mariadb@sha256:627879448e584e4483ca080e2278c504e222324a745185b4e313a4e9a5ae3bba
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     env_file:
       - path: ./firefly/db.env
         required: false
@@ -34,9 +60,29 @@ services:
     volumes:
       - ./firefly/db:/var/lib/mysql
   cron:
+    labels:
+      - "net.whaleharbor.id=victorryakh.firefly"
+      - "net.whaleharbor.name=Firefly III / Cron"
+      - "net.whaleharbor.description=Планировщик cron на базе Alpine Linux для периодического запуска заданий Firefly III."
+      - "net.whaleharbor.upstream=https://alpinelinux.org"
+      - "net.whaleharbor.icon=https://www.google.com/s2/favicons?domain=alpinelinux.org&sz=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateless"
     image: docker.io/alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
     restart: unless-stopped
     init: true
+    healthcheck:
+      # Never run the job or print its token from a healthcheck.
+      test: >-
+        pidof crond >/dev/null &&
+        [ -n "$$STATIC_CRON_TOKEN" ] &&
+        [ "$$(crontab -l)" = "0 3 * * * wget -qO- http://app:8080/api/v1/cron/$$STATIC_CRON_TOKEN; echo" ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     env_file: ./firefly/firefly.env
     # Firefly III's daily cron endpoint; $$ defers token expansion to the container.
     command:

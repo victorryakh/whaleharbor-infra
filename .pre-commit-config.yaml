@@ -48,3 +48,10 @@ repos:
         additional_dependencies: [PyYAML==6.0.3]
         pass_filenames: false
         always_run: true
+      - id: check-healthchecks
+        name: Compose healthchecks (offline, warnings only)
+        entry: python scripts/healthcheck/coverage.py --pre-commit
+        language: python
+        additional_dependencies: [PyYAML==6.0.3]
+        files: '(\.compose\.yml|/compose\.yml|^scripts/healthcheck/exceptions\.yml)$'
+        verbose: true

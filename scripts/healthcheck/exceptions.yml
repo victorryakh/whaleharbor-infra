@@ -1,0 +1,2 @@
+---
+rpi4/victorryakh/hindsight.compose.yml:hindsight-init: "Одноразовая установка расширений БД; приложение ожидает service_completed_successfully."

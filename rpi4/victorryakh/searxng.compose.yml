@@ -1,8 +1,24 @@
 ---
 services:
   searxng-core:
+    labels:
+      - "net.whaleharbor.id=victorryakh.searxng"
+      - "net.whaleharbor.name=SearXNG"
+      - "net.whaleharbor.description=Метапоисковая система, которая объединяет результаты разных поисковых сервисов без отслеживания пользователей."
+      - "net.whaleharbor.upstream=https://github.com/searxng/searxng"
+      - "net.whaleharbor.icon=https://github.com/searxng.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
     image: docker.io/searxng/searxng:2026.10.2-26b90797e@sha256:d4c2726944b38e71434ee31cb95047f5acf8acae9a06f7ad586b28cc9d4ebfd1
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-T", "3", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
     ports:
       - "8080:8080"
     volumes:
@@ -13,8 +29,24 @@ services:
       GRANIAN_HOST: "0.0.0.0"
 
   searxng-valkey:
+    labels:
+      - "net.whaleharbor.id=victorryakh.searxng"
+      - "net.whaleharbor.name=SearXNG / Valkey"
+      - "net.whaleharbor.description=Valkey — хранилище данных в памяти с поддержкой структур данных, кеширования и очередей сообщений."
+      - "net.whaleharbor.upstream=https://github.com/valkey-io/valkey"
+      - "net.whaleharbor.icon=https://github.com/valkey-io.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateless"
     image: docker.io/valkey/valkey:9.1.2-alpine@sha256:48332870af354a799964c0012ae1194a0bf2bf894eb508f945810596dc2d8d11
     command: valkey-server --save 30 1 --loglevel warning --bind 0.0.0.0
     restart: unless-stopped
+    healthcheck:
+      test: '[ "$$(valkey-cli ping)" = PONG ]'
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     volumes:
       - ./searxng/searxng-valkey:/data/:Z

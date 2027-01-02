@@ -1,6 +1,30 @@
 ---
 services:
   hindsight-app:
+    labels:
+      - "net.whaleharbor.id=victorryakh.hindsight"
+      - "net.whaleharbor.name=Hindsight"
+      - "net.whaleharbor.description=Система долговременной памяти для ИИ-агентов с поиском и обобщением накопленных знаний."
+      - "net.whaleharbor.upstream=https://github.com/vectorize-io/hindsight"
+      - "net.whaleharbor.icon=https://github.com/vectorize-io.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - |
+          import http.client, sys
+          conn = http.client.HTTPConnection("127.0.0.1", 8888, timeout=3)
+          conn.request("GET", "/health/ready")
+          sys.exit(conn.getresponse().status != 200)
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 180s
     image: images.hindsight.ai/hindsight:1.4.1@sha256:d0d945aebef83315ed7e6347a2472849b28fb0107987dc80eef6d35dc74d3c8a
     profiles: [hindsight]
     restart: unless-stopped
@@ -23,6 +47,16 @@ services:
         condition: service_completed_successfully
 
   hindsight-db:
+    labels:
+      - "net.whaleharbor.id=victorryakh.hindsight"
+      - "net.whaleharbor.name=Hindsight / AlloyDB Omni"
+      - "net.whaleharbor.description=AlloyDB Omni — совместимая с PostgreSQL СУБД Google для развёртывания на собственной инфраструктуре."
+      - "net.whaleharbor.upstream=https://cloud.google.com/alloydb/omni"
+      - "net.whaleharbor.icon=https://www.google.com/s2/favicons?domain=cloud.google.com&sz=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
     profiles: [hindsight]
     restart: unless-stopped
@@ -42,6 +76,16 @@ services:
       - ./hindsight/hindsight-db:/var/lib/postgresql/data
 
   hindsight-init:
+    labels:
+      - "net.whaleharbor.id=victorryakh.hindsight"
+      - "net.whaleharbor.name=Hindsight / Инициализация"
+      - "net.whaleharbor.description=Одноразовый контейнер с клиентом psql для инициализации базы данных Hindsight."
+      - "net.whaleharbor.upstream=https://cloud.google.com/alloydb/omni"
+      - "net.whaleharbor.icon=https://www.google.com/s2/favicons?domain=cloud.google.com&sz=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=hidden"
+      - "net.whaleharbor.criticality=medium"
+      - "net.whaleharbor.state=stateless"
     image: docker.io/google/alloydbomni:17.10.0@sha256:ee3a5ed22fe0d239db05c990b2e0bdee6af9a40e6b7f3566fc2be4c1d4947a3e
     profiles: [hindsight]
     restart: "no"

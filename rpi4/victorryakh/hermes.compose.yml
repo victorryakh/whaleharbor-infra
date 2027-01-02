@@ -1,10 +1,26 @@
 ---
 services:
   hermes:
+    labels:
+      - "net.whaleharbor.id=victorryakh.hermes"
+      - "net.whaleharbor.name=Hermes Agent"
+      - "net.whaleharbor.description=ИИ-агент с долговременной памятью, поддержкой инструментов и возможностью создавать собственные навыки."
+      - "net.whaleharbor.upstream=https://github.com/NousResearch/hermes-agent"
+      - "net.whaleharbor.icon=https://github.com/NousResearch.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=high"
+      - "net.whaleharbor.state=stateful"
     build:
       context: ./hermes
     restart: unless-stopped
     command: gateway run
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8642/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
     depends_on:
       searxng-core:
         condition: service_started

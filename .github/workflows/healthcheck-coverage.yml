@@ -1,0 +1,86 @@
+---
+name: Healthcheck coverage
+
+on:
+  pull_request:
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '37 3 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  coverage:
+    name: Compose healthcheck coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.12'
+      - name: Install dependencies
+        run: |
+          python -m pip install PyYAML==6.0.3
+          if ! command -v skopeo >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y skopeo
+          fi
+      - run: python -m unittest discover -s scripts/healthcheck/tests
+      - name: Measure healthcheck coverage
+        run: python scripts/healthcheck/coverage.py --output "$RUNNER_TEMP/report"
+      - if: always()
+        run: |
+          if [[ -f "$RUNNER_TEMP/report/summary.md" ]]; then
+            cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: healthcheck-coverage
+          path: ${{ runner.temp }}/report/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: coverage
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency: healthcheck-badge
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: healthcheck-coverage
+          path: ${{ runner.temp }}/report/
+      - name: Publish SVG to badges only
+        run: |
+          remote=$(git ls-remote --heads origin main badges)
+          if [[ "$(awk '$2=="refs/heads/main" {print $1}' <<<"$remote")" != "$GITHUB_SHA" ]]; then
+            echo "main has advanced, skipping stale report"
+            exit 0
+          fi
+          if grep -q 'refs/heads/badges$' <<<"$remote"; then
+            git fetch --depth=1 origin refs/heads/badges
+            git switch --detach FETCH_HEAD
+          else
+            git switch --orphan badges
+          fi
+          cp "$RUNNER_TEMP/report/healthcheck.svg" healthcheck.svg
+          git add -- healthcheck.svg
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m "Update healthcheck coverage for $GITHUB_SHA"
+            git push origin HEAD:refs/heads/badges
+          fi

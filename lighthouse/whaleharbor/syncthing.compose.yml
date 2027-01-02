@@ -1,6 +1,16 @@
 ---
 services:
   strelaysrv:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.syncthing"
+      - "net.whaleharbor.name=Syncthing Relay"
+      - "net.whaleharbor.description=Сервер ретрансляции зашифрованного трафика между устройствами Syncthing."
+      - "net.whaleharbor.upstream=https://github.com/syncthing/syncthing"
+      - "net.whaleharbor.icon=https://github.com/syncthing.png?size=128"
+      - "net.whaleharbor.audience=community"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/syncthing/relaysrv:2.0.14@sha256:99937b632c94e8053b61f1a8150624af1857320ba5f44bb61e042a9d2552ca11
     ports:
       - 22067:22067
@@ -13,6 +23,16 @@ services:
     volumes:
       - ./syncthing/strelaysrv:/var/strelaysrv
   stdiscosrv:
+    labels:
+      - "net.whaleharbor.id=whaleharbor.syncthing"
+      - "net.whaleharbor.name=Syncthing Discovery"
+      - "net.whaleharbor.description=Сервер глобального обнаружения Syncthing для поиска сетевых адресов устройств по их идентификаторам."
+      - "net.whaleharbor.upstream=https://github.com/syncthing/syncthing"
+      - "net.whaleharbor.icon=https://github.com/syncthing.png?size=128"
+      - "net.whaleharbor.audience=community"
+      - "net.whaleharbor.catalog.visibility=public"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateful"
     image: docker.io/syncthing/discosrv:2.0.14@sha256:3da9724510f334f69175c649492a053838102e326b55e435622172736f0e371c
     ports:
       - 8443:8443

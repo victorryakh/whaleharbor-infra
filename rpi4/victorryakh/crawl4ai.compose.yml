@@ -1,6 +1,16 @@
 ---
 services:
   crawl4ai:
+    labels:
+      - "net.whaleharbor.id=victorryakh.crawl4ai"
+      - "net.whaleharbor.name=Crawl4AI"
+      - "net.whaleharbor.description=Сервис для автоматического обхода веб-страниц и извлечения контента в формате Markdown или структурированных данных."
+      - "net.whaleharbor.upstream=https://github.com/unclecode/crawl4ai"
+      - "net.whaleharbor.icon=https://github.com/unclecode.png?size=128"
+      - "net.whaleharbor.audience=personal"
+      - "net.whaleharbor.catalog.visibility=private"
+      - "net.whaleharbor.criticality=low"
+      - "net.whaleharbor.state=stateless"
     image: docker.io/unclecode/crawl4ai:0.9.4@sha256:9021b3cb5c6f12570bbcd5395638495e0a06969b3148e377b953d174af2ebc9b
     ports:
       - "11235:11235"
