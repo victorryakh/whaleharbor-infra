@@ -7,7 +7,7 @@ services:
     env_file: ./telegram-promotion-bot-ui/promotion-bot-backend.env
 
   promotion-bot-frontend:
-    image: ghcr.io/aiesecmoscow/telegram-promotion-bot-ui/frontend:sha-5e14249c5369bf16df8521b05c23dc73668d4bf6@sha256:d86faf7044dddaa3822aec65507065cf373a3a2ce5b6d6d9ae024bf6d197dd00
+    image: ghcr.io/aiesecmoscow/telegram-promotion-bot-ui/frontend:sha-c282b0d7739063d6062f8055dac2fdf7e8a76e82@sha256:77808254fc38c26ef3a2b297e09b4e82d2e60374f5df08eb15ae9a1e27a48147
     platform: linux/amd64
     restart: unless-stopped
     environment:
