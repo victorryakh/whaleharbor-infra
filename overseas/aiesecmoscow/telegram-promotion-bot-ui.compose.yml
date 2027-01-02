@@ -1,0 +1,56 @@
+---
+services:
+  promotion-bot-backend:
+    image: ghcr.io/aiesecmoscow/telegram-promotion-bot-ui/backend:sha-5e14249c5369bf16df8521b05c23dc73668d4bf6@sha256:2c5f39814ba2d589af11647f3a52983620b9dcaa187dd2d54d51e70f824bbcb2
+    platform: linux/amd64
+    restart: unless-stopped
+    env_file: ./telegram-promotion-bot-ui/promotion-bot-backend.env
+
+  promotion-bot-frontend:
+    image: ghcr.io/aiesecmoscow/telegram-promotion-bot-ui/frontend:sha-5e14249c5369bf16df8521b05c23dc73668d4bf6@sha256:d86faf7044dddaa3822aec65507065cf373a3a2ce5b6d6d9ae024bf6d197dd00
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      BACKEND_URL: "http://promotion-bot-backend:8000"
+    depends_on:
+      - promotion-bot-backend
+
+  promotion-bot-traefik:
+    image: docker.io/traefik:v3.3.7@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f
+    restart: unless-stopped
+    command:
+      - "--providers.file.filename=/config/traefik.toml"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.address=:443"
+      - "--certificatesresolvers.myresolver.acme.email=contact@victorryakh.name"
+      - "--certificatesresolvers.myresolver.acme.storage=/acme/acme.json"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge=true"
+      - "--certificatesresolvers.myresolver.acme.dnschallenge.provider=cloudflare"
+    environment:
+      CF_DNS_API_TOKEN: "${PROMOTION_BOT_CF_DNS_API_TOKEN:?PROMOTION_BOT_CF_DNS_API_TOKEN environment missing}"
+    ports:
+      - "80:80"
+      - "443:443"
+    configs:
+      - source: promotion-bot-traefik
+        target: /config/traefik.toml
+    volumes:
+      - type: bind
+        source: ./telegram-promotion-bot-ui/promotion-bot-traefik/acme
+        target: /acme
+        bind:
+          create_host_path: false
+          selinux: Z
+    depends_on:
+      - promotion-bot-frontend
+
+configs:
+  promotion-bot-traefik:
+    content: |
+      http.routers.promotion-bot.rule = "Host(`promotion-bot.aiesecmoscow.whaleharbor.net`)"
+      http.routers.promotion-bot.entryPoints = ["websecure"]
+      http.routers.promotion-bot.tls.certResolver = "myresolver"
+      http.routers.promotion-bot.service = "promotion-bot"
+      http.services.promotion-bot.loadBalancer.servers = [{ url = "http://promotion-bot-frontend:8080" }]

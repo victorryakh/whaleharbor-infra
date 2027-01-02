@@ -2,6 +2,11 @@
 *.env
 !*.env.example
 
+# overseas
+/overseas/aiesecmoscow/aiesecmoscow-bot/aiesecmoscow-bot/assets/
+/overseas/aiesecmoscow/aiesecmoscow-bot/aiesecmoscow-bot/data/
+/overseas/aiesecmoscow/telegram-promotion-bot-ui/promotion-bot-traefik/acme/
+
 common/sing-box/
 common/netbird-client/*
 !common/netbird-client/*.env.example

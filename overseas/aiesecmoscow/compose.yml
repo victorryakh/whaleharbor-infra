@@ -1,0 +1,6 @@
+---
+include:
+  - path: ./aiesecmoscow-bot.compose.yml
+    env_file: ./aiesecmoscow-bot/aiesecmoscow-bot.env
+  - path: ./telegram-promotion-bot-ui.compose.yml
+    env_file: ./telegram-promotion-bot-ui/telegram-promotion-bot-ui.env

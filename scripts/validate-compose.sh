@@ -30,8 +30,8 @@ if [[ "$mode" == --examples ]]; then
     trap 'rm -rf -- "$snapshot"' EXIT
     git checkout-index --all --prefix="$snapshot/"
     while IFS= read -r -d '' example; do
-        # Only the validation snapshot gets dummy passwords; templates remain empty.
-        sed -E 's/^([A-Z_]*PASSWORD)=\s*$/\1=compose-validation-only/' \
+        # Only the validation snapshot gets dummy secrets; templates remain empty.
+        sed -E 's/^([A-Z_]*(PASSWORD|TOKEN))=\s*$/\1=compose-validation-only/' \
             "$snapshot/$example" > "$snapshot/${example%.example}"
     done < <(git ls-files -z -- '*.env.example')
     cd "$snapshot"

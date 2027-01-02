@@ -1,0 +1,31 @@
+---
+services:
+  aiesecmoscow-bot:
+    image: ghcr.io/aiesecmoscow/aiesecmoscow-bot:17afe6a81cea4316b35e61d4612dbbd13306a11a@sha256:0b4cfb1598906ddfd0dad1af133341050f402239bfc81ab682f94c353f0054df
+    platform: linux/amd64
+    restart: unless-stopped
+    environment:
+      AIESECMOSCOW_BOT_TELEGRAM_TOKEN: "${AIESECMOSCOW_BOT_TELEGRAM_TOKEN:?AIESECMOSCOW_BOT_TELEGRAM_TOKEN environment missing}"
+      AIESECMOSCOW_BOT_SUBSCRIBE_CHANNEL: "@aiesecmoscow"
+      AIESECMOSCOW_BOT_SUBSCRIBE_LINK: "https://t.me/aiesecmoscow"
+      AIESECMOSCOW_BOT_SUBSCRIBE_FILE: "${AIESECMOSCOW_BOT_SUBSCRIBE_FILE:-file.pdf}"
+      AIESECMOSCOW_BOT_DATABASE_URL: "sqlite+aiosqlite:////app/data/aiesecmoscow.sqlite3"
+    volumes:
+      - type: bind
+        source: ./aiesecmoscow-bot/aiesecmoscow-bot/assets
+        target: /app/assets
+        read_only: true
+        bind:
+          create_host_path: false
+          selinux: Z
+      - type: bind
+        source: ./aiesecmoscow-bot/aiesecmoscow-bot/data
+        target: /app/data
+        bind:
+          create_host_path: false
+          selinux: Z
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--show-error", "http://127.0.0.1:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
